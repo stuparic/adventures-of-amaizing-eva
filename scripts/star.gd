@@ -10,6 +10,8 @@ var _attractor: Node2D = null
 
 
 func _ready() -> void:
+	if Game.storybook:
+		Game.Style.trinket(visual, "star")
 	body_entered.connect(_on_body)
 	_spin = randf() * TAU
 

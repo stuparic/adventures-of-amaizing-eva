@@ -1,6 +1,16 @@
 # Zasluge
 
-## Muzika
+## Muzika za Cvetnu Evu i Zeka Evu
+
+Melodije i aranžmani u `audio/storybook/` napravljeni su za ovu igru.
+Partiture i obrada su u [tools/story_music.py](tools/story_music.py).
+Za klavir, harfu, gudače i flautu korišćeni su snimci iz biblioteke
+[VS Chamber Orchestra Community Edition](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e)
+pod [CC0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE).
+Snimili su ih Sam Gossner i Simon Dalzell, a isečke je pripremio Elan Hickler / Soundemote.
+Isti instrumenti se čuju pri osvajanju zvezdice i srca, aktiviranju cveta i pobedi.
+
+## Muzika za klasičan izgled
 
 Muzičke teme po ostrvima su preuzete sa [OpenGameArt.org](https://opengameart.org)
 i sve su pod licencom **CC0** (javno dobro). CC0 ne zahteva pripisivanje
@@ -20,7 +30,7 @@ Fajlovi su obrađeni pre ubacivanja: glasnoća je izjednačena na oko −18 dB
 nečujna), sve je pretvoreno u stereo 44.1 kHz i kodirano u OGG Vorbis
 (oko 2.7 MB ukupno umesto 75 MB kao WAV).
 
-## Zvučni efekti i pobednička tema
+## Klasični zvučni efekti i pobednička tema
 
 Sve su **sintetizovane** skriptom `tools/gen_audio.py` — čist Python,
 bez eksternih biblioteka i bez preuzetih uzoraka. Nema licencnih obaveza.

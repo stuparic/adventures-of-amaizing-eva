@@ -43,6 +43,10 @@ func _ready() -> void:
 	# Zato se obrada ulaza gasi eksplicitno dok ekran nije prikazan.
 	_set_input_enabled(false)
 
+	if Game.storybook:
+		Game.Style.button(btn_map, Color("8259aa"))
+		Game.Style.button(btn_again, Color("ca508c"))
+		dim.color = Color("51355f96")
 	_build_icons()
 
 

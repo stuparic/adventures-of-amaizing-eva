@@ -5,6 +5,25 @@ Budzumbora (roze haljina, narandzasta kosa) idu kroz nivo da spasu macu iz kavez
 
 Godot 4.7 · besplatno · bez ikakvih zavisnosti
 
+## Izgled igre
+
+Na mapi sveta dodirni **IZGLED** u gornjem levom uglu i izaberi sliku.
+
+- **Cvetna Eva** je podrazumevani izgled. **Zeka Eva** nosi ljubičastu haljinu i zečje uši.
+  Obe imaju pastelna ostrva, nove likove i dve nove staze na prvom ostrvu.
+- **Klasična** vraća originalne likove, mapu, „Prve korake” i „Kroz šumu”.
+
+Izbor se pamti u `user://outfit.cfg`. Obe verzije dele napredak i najbolje
+rezultate. „Vrt mašnica” i „Dugine stepenice” koriste iste identifikatore
+i isti broj zvezdica kao odgovarajući klasični nivoi.
+
+Za dodavanje nove varijante u kodu pogledaj `scripts/storybook/style.gd`.
+`OUTFITS` povezuje ključ sa nazivom, `doll.gd` crta lik, a `wardrobe.gd`
+prikazuje izbor. U `MAPS` se dodaje alternativna scena za postojeći nivo.
+Za nov nivo sa sopstvenim rezultatom dodaj novi ID u `Game.LEVELS`.
+Provera svih scena se pokreće komandom
+`godot --headless --path . tools/test_storybook.tscn`.
+
 ## ▶ Igraj u browseru
 
 **https://stuparic.github.io/adventures-of-amaizing-eva/**
@@ -162,15 +181,23 @@ IndexedDB. Lokalno je u
 | Mapa sveta | M ili ESC |
 | Zvuk on/off | N |
 
+Na telefonu i tabletu levim palcem klizi između strelica za promenu smera.
+Desnim dodirni ↑ za skok ili ga drži za duži skok. Kada Eva ima odgovarajuću
+moć, drugi dodir u vazduhu daje dupli skok, a držanje omogućava plivanje
+ili lebdenje.
+
+Provera kontrola u Godotu se pokreće komandom
+`godot --headless --path . tools/test_controls.tscn`.
+
 ## Sta je uradjeno za tezinu detetu od 5 godina
 
 Ovo su namerne odluke, ne slucajnosti:
 
 - **5 srca** umesto Mariovih 1-2.
-- **Coyote time (0.18s)** — skok radi i kad je vec sisla sa ivice.
-- **Jump buffer (0.20s)** — ako pritisne skok malo pre sletanja, skok se pamti.
+- **Coyote time (0.25s)** — skok radi i kad je vec sisla sa ivice.
+- **Jump buffer (0.28s)** — ako pritisne skok malo pre sletanja, skok se pamti.
 - **Nema inercije** — pusti taster, Eva odmah stane. Mario klizi; to frustrira dete.
-- **Sporije padanje** (gravitacija × 0.72) — vise vremena da reaguje u vazduhu.
+- **Sporije padanje** (gravitacija × 0.64) — vise vremena da reaguje u vazduhu.
 - **Pad u rupu nije smrt** — gubi jedno srce i vraca se na poslednji cvet.
 - **Mnogo checkpointa** (cvetovi) — nikad se ne vraca daleko.
 - **Kad potrosi svih 5 srca** — banner "Probaj ponovo", pa automatski nastavlja
@@ -203,15 +230,19 @@ Nivo trenutno ide od x=0 do x=2220, u tri dela sa sve vecim rupama.
 
 ### Zvuk
 
-Svi zvukovi su **sinteticki generisani** — nema preuzetih fajlova, nema licenci.
-Generator je [tools/gen_audio.py](tools/gen_audio.py) (cist Python, bez pip paketa):
+Cvetna Eva i Zeka Eva koriste 15 instrumentalnih tema, po jednu za svako
+ostrvo. Pri ulasku u nivo muzika se nastavlja, a pri izboru drugog ostrva
+prelaz traje 0,85 sekundi. Klasičan izgled koristi stare snimke.
 
-```bash
-AUDIO_OUT=audio python3 tools/gen_audio.py
-```
+Gotovi OGG fajlovi su u `audio/storybook/`. Za igranje nisu potrebni Python
+ni dodatna preuzimanja. Za ponovno pravljenje muzike instaliraj `numpy`,
+`scipy` i `soundfile` u virtuelnom okruženju i pokreni
+`python3 tools/story_music.py` ili, za jednu temu, `python3 tools/story_music.py livada`.
+Skripta preuzima samo potrebne VSCO snimke u `~/.cache/eva-vsco` ili
+`VSCO_CACHE`. Izvori su navedeni u [CREDITS.md](CREDITS.md).
 
-Muzika je u C major pentatonici — nema disonantnih intervala, ne moze da zvuci
-pogresno. Petlja je 16.5s, akordi C–Am–F–G, tri sloja (bas, melodija, arpeggio).
+Klasične efekte i fanfaru generiše `AUDIO_OUT=audio python3 tools/gen_audio.py`.
+Test muzike se pokreće sa `godot --headless --path . tools/test_music.tscn`.
 
 Glasnost svakog zvuka menjas u `SFX_DB` u [autoload/audio.gd](autoload/audio.gd).
 Muzika je na −14 dB da ne nadglasa efekte; `MUSIC_DB` je tamo isto.

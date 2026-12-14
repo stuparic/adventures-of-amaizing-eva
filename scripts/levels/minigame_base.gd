@@ -26,6 +26,8 @@ var _steps_total := 1
 
 func _ready() -> void:
 	_setup()
+	if Game.storybook:
+		Game.Style.sky(self, true)
 
 	Game.reset_run()
 	Game.total_stars = _steps_total
@@ -60,7 +62,6 @@ func win() -> void:
 	# Glas imenuje TOG prijatelja - isto kao u platformerima.
 	if not Audio.play_friend_voice(friend_kind):
 		if not Audio.has_voice_win():
-			Audio.play("win")
 			Audio.play_win_music()
 
 	Game.rescued_friend = _friend.friend_name() if _friend else "prijatelja"
@@ -229,5 +230,4 @@ func _restart() -> void:
 func _go_to_map() -> void:
 	# Mapa treba da oznaci OVAJ nivo, ne sledeci.
 	Game.returning_from_level = true
-	Audio.stop_music()
 	get_tree().change_scene_to_file("res://scenes/world_map.tscn")

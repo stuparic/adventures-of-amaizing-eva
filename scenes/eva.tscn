@@ -312,8 +312,9 @@ shape = SubResource("CapsuleShape2D_eva")
 
 [node name="Camera" type="Camera2D" parent="."]
 position_smoothing_enabled = true
-position_smoothing_speed = 4.0
-drag_horizontal_enabled = true
+position_smoothing_speed = 9.0
 drag_vertical_enabled = true
+drag_top_margin = 0.32
+drag_bottom_margin = 0.1
 zoom = Vector2(2.25, 2.25)
 offset = Vector2(24, 10)

@@ -63,13 +63,18 @@ var _world: StaticBody2D
 
 func _ready() -> void:
 	_setup()
+	if Game.storybook:
+		Game.Style.sky(self, false)
 
 	Game.reset_run()
 	_build_world()
 	_spawn_actors()
 	_wire_ui()
 
-	_hud.show_banner(intro_text(), Color(0.2, 0.35, 0.6), 2.5)
+	var intro := intro_text()
+	if $TouchControls.visible:
+		intro = intro.replace("SPACE", "↑")
+	_hud.show_banner(intro, Color(0.2, 0.35, 0.6), 2.5, true)
 	Audio.play_biome_music(biome)
 
 
@@ -453,6 +458,7 @@ func _spawn_animal(kind: String, pos: Vector2) -> void:
 func _spawn_actors() -> void:
 	_eva = EvaScene.instantiate()
 	_eva.position = start
+	_eva.set("touch", $TouchControls)
 	add_child(_eva)
 	if power != "":
 		_eva.set("power", power)
@@ -461,6 +467,9 @@ func _spawn_actors() -> void:
 	_bud.position = start + Vector2(-34, -14)
 	add_child(_bud)
 	_bud.follow(_eva)
+	if Game.storybook:
+		Game.Style.dress(_eva, Game.outfit, true)
+		Game.Style.dress(_bud, "fairy")
 
 	Game.set_checkpoint(start)
 
@@ -508,6 +517,7 @@ func _on_won() -> void:
 	if _level_over:
 		return
 	_level_over = true
+	$TouchControls.hide()
 	Game.stop_timer()
 	Game.mark_completed(Game.current_level, Game.stars_collected, Game.elapsed_seconds())
 	Game.save_progress()
@@ -546,5 +556,4 @@ func _restart() -> void:
 func _go_to_map() -> void:
 	# Mapa treba da oznaci OVAJ nivo, ne sledeci.
 	Game.returning_from_level = true
-	Audio.stop_music()
 	get_tree().change_scene_to_file("res://scenes/world_map.tscn")

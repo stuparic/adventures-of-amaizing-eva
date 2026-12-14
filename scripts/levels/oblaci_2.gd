@@ -19,7 +19,7 @@ const BELLS: Array[Color] = [
 ]
 
 ## Zvuci po zvonu - razlicita visina daje "melodiju" koja pomaze pamcenju.
-const PITCH: Array[float] = [0.8, 1.0, 1.2, 1.45]
+const PITCH: Array[float] = [1.0, 1.259921, 1.498307, 2.0]  # C, E, G, C
 
 ## Koliko nizova treba pogoditi. Prvi ima 2 clana, svaki sledeci +1.
 var rounds := 4
@@ -104,10 +104,7 @@ func _play_sequence() -> void:
 
 func _flash(index: int) -> void:
 	var b := _bells[index]
-	Audio.play("star", 0.0)
-	# Pitch se ne moze podesiti kroz Audio.play (prima samo varijaciju),
-	# pa se "melodija" pravi razlicitim rastom - vizuelni ritam je ovde
-	# vazniji od tona za dete koje jos ne razlikuje visine.
+	Audio.play("star", 0.0, PITCH[index])
 	var face := b.get_node_or_null("Face") as Polygon2D
 	var tw := create_tween()
 	tw.tween_property(b, "scale", Vector2(1.24, 1.24), 0.16) \
@@ -132,7 +129,7 @@ func _on_pick(index: int) -> void:
 		return
 
 	pop(_bells[index])
-	Audio.play("checkpoint", 0.1)
+	Audio.play("star", 0.0, PITCH[index])
 	_at += 1
 	if _at < _seq.size():
 		return

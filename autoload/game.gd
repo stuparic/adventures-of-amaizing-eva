@@ -316,7 +316,10 @@ func same_island(a: int, b: int) -> bool:
 func level_data(index: int) -> Dictionary:
 	if index < 0 or index >= LEVELS.size():
 		return {}
-	return LEVELS[index]
+	var data := LEVELS[index]
+	if storybook and Style.MAPS.has(data.id):
+		return data.merged(Style.MAPS[data.id], true)
+	return data
 
 
 ## Nivo postoji ako ima scenu. Ostali su "uskoro".
@@ -404,10 +407,33 @@ func best_for(index: int) -> Dictionary:
 # Na webu ide u IndexedDB (Godot to radi sam za user://), pa napredak
 # prezivi zatvaranje browsera.
 
+const Style := preload("res://scripts/storybook/style.gd")
+const OUTFIT_PATH := "user://outfit.cfg"
+var outfit := "flower"
+var storybook: bool:
+	get:
+		return outfit != "classic"
+
+
+func choose_outfit(key: String) -> void:
+	if not Style.OUTFITS.has(key):
+		return
+	outfit = key
+	var config := ConfigFile.new()
+	config.set_value("style", "outfit", key)
+	if config.save(OUTFIT_PATH) != OK:
+		push_warning("Izgled nije sačuvan na uređaju.")
+
+
 const SAVE_PATH := "user://progress.json"
 
 
 func _ready() -> void:
+	var config := ConfigFile.new()
+	if config.load(OUTFIT_PATH) == OK:
+		var key: Variant = config.get_value("style", "outfit", "flower")
+		if key is String and Style.OUTFITS.has(key):
+			outfit = key
 	load_progress()
 
 	if OS.has_feature("web"):

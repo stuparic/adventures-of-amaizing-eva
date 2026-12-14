@@ -37,10 +37,14 @@ const HEART_STEP := 27.0
 const HEART_SCALE := 1.0
 
 var _hearts: Array[Node2D] = []
-var _banner_base_size := 34
+var _compact_banner := false
 
 
 func _ready() -> void:
+	if Game.storybook:
+		Game.Style.button(map_button, Color("8763bf"))
+		Game.Style.button(mute_button, Color("527eac"))
+		Game.Style.button(again_button, Color("c65388"))
 	_build_hearts()
 	_build_star_icon()
 
@@ -103,7 +107,24 @@ func _fit_ui() -> void:
 	s = minf(s, 2.4)
 
 	rows.scale = Vector2(s, s)
-	banner.add_theme_font_size_override("font_size", int(_banner_base_size * s))
+	_fit_banner()
+
+
+func _fit_banner() -> void:
+	if not _compact_banner:
+		banner.add_theme_font_size_override("font_size", int(34 * rows.scale.x))
+		return
+	# Uputstvo staje između srca i menija, iznad putanje skoka.
+	var left := rows.position.x + HEART_STEP * Game.MAX_HEARTS * rows.scale.x + 24.0
+	var right := again_button.position.x - 24.0
+	var width := maxf(right - left, 1.0)
+	var font := banner.get_theme_font("font")
+	var text_width := font.get_multiline_string_size(banner.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+	var font_size := mini(32, floori(32.0 * width / maxf(text_width, 1.0)))
+	banner.add_theme_font_size_override("font_size", maxi(font_size, 16))
+	banner.size = Vector2(width, 90)
+	banner.position = Vector2(left, 0)
+	banner.pivot_offset = banner.size * 0.5
 
 
 func _toggle_mute() -> void:
@@ -144,8 +165,14 @@ func _on_stars(value: int) -> void:
 
 
 ## Velika poruka preko ekrana ("Bravo Eva!", "Probaj ponovo").
-func show_banner(text: String, color: Color, hold := 2.0) -> void:
+func show_banner(text: String, color: Color, hold := 2.0, compact := false) -> void:
+	_compact_banner = compact
 	banner.text = text
+	if not compact:
+		banner.size = Vector2(600, 110)
+		banner.position = Vector2(get_viewport().get_visible_rect().size.x * 0.5 - 300, 40)
+		banner.pivot_offset = Vector2(300, 55)
+	_fit_banner()
 	banner.add_theme_color_override("font_color", color)
 	banner.scale = Vector2(0.6, 0.6)
 

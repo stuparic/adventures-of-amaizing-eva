@@ -14,6 +14,8 @@ const TINT_ON := Color(1, 1, 1)
 
 
 func _ready() -> void:
+	if Game.storybook:
+		Game.Style.trinket(visual, "flower")
 	body_entered.connect(_on_body)
 	visual.modulate = TINT_OFF
 

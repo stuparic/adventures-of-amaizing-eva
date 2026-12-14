@@ -1,8 +1,7 @@
 extends Node
 ## Centralni audio menadzer. Autoload, dostupan svuda kao `Audio`.
 ##
-## Svi zvukovi su generisani sinteticki (chiptune u C majoru) - nema
-## eksternih fajlova, licenci ni preuzimanja.
+## Bajkoviti izgled koristi snimljene instrumente, klasični originalne teme.
 ##
 ## Koriscenje:
 ##   Audio.play("star")
@@ -68,7 +67,18 @@ var _streams: Dictionary = {}
 var _voices: Array[AudioStreamPlayer] = []
 var _voice_idx := 0
 var _music: AudioStreamPlayer
+var _previous: AudioStreamPlayer
+var _crossfade: Tween
 var _music_win: AudioStreamPlayer
+var _storybook_cues := {}
+var _gain_db := MUSIC_DB:
+	set(value):
+		_gain_db = value
+		_mix()
+var _blend := 1.0:
+	set(value):
+		_blend = value
+		_mix()
 var _voice_win: AudioStreamPlayer
 var _has_voice_win := false
 ## Glas po prijatelju: vrsta -> AudioStream. Ucitava se lenjo, na prvi
@@ -85,7 +95,7 @@ const BUS_SFX := "Sfx"
 
 ## --- MUZIKA PO BIOMU ---
 ##
-## Svako ostrvo ima svoju temu, pa dete cuje da je promenilo mesto.
+## Originalne teme za klasični izgled.
 ## Sve su CC0 (bez obaveze pripisivanja) - autori u CREDITS.md.
 ##
 ## Kljuc je isti kao `biome` u LevelBase i BiomeArt.PALETTES.
@@ -98,7 +108,7 @@ const BIOME_MUSIC := {
 	"vulkan": "res://audio/music_vulkan.ogg",
 }
 
-## Koja tema trenutno stoji u _music - da se ne ucitava ponovo bez potrebe.
+const SCORE_PATH := "res://audio/storybook/%s.ogg"
 var _current_biome := ""
 
 
@@ -155,22 +165,12 @@ func _ready() -> void:
 		add_child(p)
 		_voices.append(p)
 
-	# Pozadinska muzika - loopuje se. Tema zavisi od bioma (vidi BIOME_MUSIC).
-	_music = AudioStreamPlayer.new()
-	_music.bus = BUS_MUSIC
-	_music.volume_db = MUSIC_DB
-	_apply_web_playback(_music)
-	add_child(_music)
-	_load_biome_music()
-
-	# Pobednicka tema - ne loopuje.
-	_music_win = AudioStreamPlayer.new()
-	_music_win.bus = BUS_MUSIC
+	for cue in ["star", "heart", "checkpoint"]:
+		_storybook_cues[cue] = load(SCORE_PATH % cue)
+	_music = _music_player()
+	_previous = _music_player()
+	_music_win = _music_player()
 	_music_win.volume_db = MUSIC_DB + 4.0
-	_music_win.stream = load("res://audio/music_win.wav")
-	_apply_web_playback(_music_win)
-	add_child(_music_win)
-
 	_load_voice_win()
 	_setup_friend_voice()
 	_load_mode()
@@ -285,62 +285,72 @@ func play_friend_voice(kind: String) -> bool:
 
 ## Pusti zvucni efekat. `name` je kljuc iz SFX_DB (bez "sfx_" prefiksa).
 ## `pitch_var` daje blagu varijaciju visine da ponavljanje ne zvuci robotski.
-func play(name: String, pitch_var := 0.06) -> void:
+func play(name: String, pitch_var := 0.06, pitch := 1.0) -> void:
 	if _muted or not _streams.has(name):
 		return
 
 	var p := _voices[_voice_idx]
 	_voice_idx = (_voice_idx + 1) % VOICES
 
-	p.stream = _streams[name]
-	p.volume_db = SFX_DB.get(name, -8.0)
-	p.pitch_scale = 1.0 + randf_range(-pitch_var, pitch_var)
+	var acoustic := Game.storybook and _storybook_cues.has(name)
+	p.stream = _storybook_cues[name] if acoustic else _streams[name]
+	p.volume_db = float(SFX_DB.get(name, -8.0)) - (5.0 if acoustic else 0.0)
+	# Bez nasumičnog raštimavanja melodijskih tonova.
+	p.pitch_scale = pitch if acoustic else pitch * (1.0 + randf_range(-pitch_var, pitch_var))
 	p.play()
 
 
-## Ucitaj temu za dati biom u _music.
-##
-## OGG se loopuje preko `loop` svojstva, NE preko loop_begin/loop_end kao
-## WAV - AudioStreamOggVorbis nema te granice. Ako fajl ne postoji, pada
-## na livadu, pa igra nikad ne ostane bez muzike.
-func _load_biome_music(biome := "livada") -> void:
-	if biome == _current_biome and _music.stream != null:
-		return
-
-	var path: String = String(BIOME_MUSIC.get(biome, BIOME_MUSIC["livada"]))
-	if not ResourceLoader.exists(path):
-		push_warning("Audio: nema teme %s" % path)
-		return
-
-	var stream: AudioStream = load(path)
-	if stream == null:
-		return
-	if stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = true
-	elif stream is AudioStreamWAV:
-		var w := stream as AudioStreamWAV
-		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		w.loop_begin = 0
-		w.loop_end = int(w.get_length() * w.mix_rate)
-
-	_music.stream = stream
-	_current_biome = biome
+func _music_player() -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.bus = BUS_MUSIC
+	_apply_web_playback(player)
+	add_child(player)
+	return player
 
 
-## Pusti temu za biom. Nivo zove ovo umesto play_music().
-##
-## Ako se biom promenio, tema se menja; ako je isti, muzika nastavlja bez
-## prekida - dete koje ide iz nivoa u nivo istog ostrva ne slusa restart.
+## Glas i fanfara utišavaju oba kanala i tokom prelaza između ostrva.
+func _mix() -> void:
+	_music.volume_db = _gain_db + linear_to_db(maxf(0.0001, sin(_blend * PI / 2)))
+	_previous.volume_db = _gain_db + linear_to_db(maxf(0.0001, cos(_blend * PI / 2)))
+
+
 func play_biome_music(biome: String) -> void:
+	_current_biome = biome
 	if _muted:
 		return
 	_ensure_master_audible()
-	var changed := biome != _current_biome
-	_load_biome_music(biome)
-	if changed:
-		_music.stop()
-	if not _music.playing:
-		_music.play()
+	var path: String = BIOME_MUSIC.get(biome, BIOME_MUSIC.livada)
+	if Game.storybook and ResourceLoader.exists(SCORE_PATH % biome):
+		path = SCORE_PATH % biome
+	if _music.stream != null and _music.stream.resource_path == path and _music.playing:
+		return
+	var stream := load(path) as AudioStreamOggVorbis
+	if stream == null:
+		return
+	stream.loop = true
+	if _crossfade:
+		_crossfade.kill()
+	# Pri brzom listanju zadrži glasniju temu umesto da naglo pojačaš
+	# onu koja je upravo počela da svira.
+	if _previous.playing and _blend < 0.5:
+		var quieter := _music
+		_music = _previous
+		_previous = quieter
+		_blend = 1.0 - _blend
+	_previous.stop()
+	if _music.stream == stream and _music.playing:
+		_crossfade = create_tween()
+		_crossfade.tween_property(self, "_blend", 1.0, 0.15)
+		return
+	var outgoing := _music
+	_music = _previous
+	_previous = outgoing
+	_music.stream = stream
+	_blend = 0.0
+	_music.play()
+	_crossfade = create_tween()
+	_crossfade.tween_property(self, "_blend", 1.0, 0.85 if outgoing.playing else 0.35)
+	_crossfade.tween_callback(outgoing.stop)
 
 
 ## Sigurnosna mreza: vrati Master bus na 0 dB ako je zaostao utisan.
@@ -369,13 +379,18 @@ func _ensure_master_audible() -> void:
 
 
 func play_music() -> void:
-	if _muted or _music.stream == null or _music.playing:
-		return
-	_music.play()
+	play_biome_music(_current_biome if not _current_biome.is_empty() else "livada")
 
 
 func stop_music() -> void:
+	if _crossfade:
+		_crossfade.kill()
+	if _duck_tween:
+		_duck_tween.kill()
 	_music.stop()
+	_previous.stop()
+	_music_win.stop()
+	_gain_db = MUSIC_DB
 
 
 ## Utisaj muziku privremeno (dok traje fanfara ili glas), pa je vrati.
@@ -389,16 +404,21 @@ func duck_music(duration := 3.0, duck_to := MUSIC_DUCK_DB) -> void:
 		_duck_tween.kill()
 
 	_duck_tween = create_tween()
-	_duck_tween.tween_property(_music, "volume_db", duck_to, 0.3)
+	_duck_tween.tween_property(self, "_gain_db", duck_to, 0.3)
 	_duck_tween.tween_interval(duration)
-	_duck_tween.tween_property(_music, "volume_db", MUSIC_DB, 1.2)
+	_duck_tween.tween_property(self, "_gain_db", MUSIC_DB, 1.2)
 
 
 ## Pobednicka tema + utisana podloga.
 func play_win_music() -> void:
 	if _muted:
 		return
-	duck_music(6.0)
+	if Game.storybook:
+		_music_win.stream = load(SCORE_PATH % "bravo")
+	else:
+		play("win")
+		_music_win.stream = load("res://audio/music_win.wav")
+	duck_music(_music_win.stream.get_length(), -32.0 if Game.storybook else MUSIC_DUCK_DB)
 	_music_win.play()
 
 
@@ -439,8 +459,7 @@ func set_muted(value: bool) -> void:
 	if value:
 		# Zaustavi muziku, ne samo utisaj - inace tece nemo i posle
 		# vracanja zvuka ulazi na sredini petlje.
-		_music.stop()
-		_music_win.stop()
+		stop_music()
 	else:
 		# Vrati muziku odmah: dete ne treba da ceka sledeci nivo da bi
 		# cuo da je zvuk vracen.

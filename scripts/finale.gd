@@ -80,6 +80,8 @@ func _build_background() -> void:
 	_sky.color = Color(0.35, 0.62, 0.9)
 	_sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_sky)
+	if Game.storybook:
+		Game.Style.decorate_sky(_sky)
 
 
 func _build_labels() -> void:
@@ -143,7 +145,10 @@ func _run() -> void:
 	if _done: return
 	_fade_in(_subtitle, 0.6)
 	_pulse(_title)
-	Audio.play("win")
+	if Game.storybook:
+		Audio.play_win_music()
+	else:
+		Audio.play("win")
 	await get_tree().create_timer(1.8).timeout
 	if _done: return
 
@@ -159,6 +164,9 @@ func _run() -> void:
 	bud.position = Vector2(-880, 126)
 	bud.scale = Vector2(4.2, 4.2)
 	_stage.add_child(bud)
+	if Game.storybook:
+		Game.Style.dress(eva, Game.outfit)
+		Game.Style.dress(bud, "fairy")
 
 	var walk := create_tween()
 	walk.set_parallel(true)
@@ -239,7 +247,10 @@ func _finish() -> void:
 	_skip_hint.visible = false
 
 	_burst_confetti(Vector2(0, -60), 60)
-	Audio.play("win")
+	if Game.storybook:
+		Audio.play_win_music()
+	else:
+		Audio.play("win")
 	_build_exit_button()
 
 

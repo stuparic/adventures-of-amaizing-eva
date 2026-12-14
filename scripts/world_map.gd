@@ -95,6 +95,8 @@ var _zoom_initialized := false
 var _boat: Node2D
 var _is_web := OS.has_feature("web")
 var _menu: CanvasLayer
+var _wardrobe: CanvasLayer
+const Wardrobe := preload("res://scripts/storybook/wardrobe.gd")
 
 
 ## Pomeranje mape prevlacenjem (drag). Kad korisnik pomeri mapu, kamera
@@ -112,10 +114,21 @@ func _ready() -> void:
 		eva_cam.enabled = false
 	camera.make_current()
 
+	if Game.storybook:
+		Game.Style.dress($EvaMarker/Eva, Game.outfit)
+		Game.Style.dress($EvaMarker/Bud, "fairy")
+		$EvaMarker/Eva.scale = Vector2.ONE * 1.7
+		$EvaMarker/Bud.scale = Vector2.ONE * 1.35
+		$EvaMarker/Bud.position.x = 31
+		$Ocean.color = Color("88dce9")
+		$UI/Header.add_theme_color_override("font_color", Color("c14c88"))
 	_selected = _first_playable()
 	_build_scenery()
 	_build_map()
 	_build_boat()
+	camera.position = _dots[_selected].position - Vector2(0, 40)
+	eva_marker.position = _dots[_selected].position - Vector2(0, DOT_R + 30)
+	camera.reset_smoothing()
 	_fit_zoom()
 	_update_selection()
 
@@ -169,6 +182,24 @@ func _build_menu() -> void:
 	hv.bg_color = Color(0.52, 0.76, 0.48)
 	b.add_theme_stylebox_override("hover", hv)
 	ui.add_child(b)
+	if Game.storybook:
+		Game.Style.button(b, Color("8061b4"))
+	_wardrobe = Wardrobe.new()
+	add_child(_wardrobe)
+	var wardrobe_button := Button.new()
+	wardrobe_button.name = "Izgled"
+	wardrobe_button.text = "IZGLED"
+	wardrobe_button.focus_mode = Control.FOCUS_NONE
+	wardrobe_button.position = Vector2(16, 14)
+	wardrobe_button.size = Vector2(180, 56)
+	wardrobe_button.add_theme_font_size_override("font_size", 22)
+	Game.Style.button(wardrobe_button, Color("cb5088"))
+	ui.add_child(wardrobe_button)
+	wardrobe_button.pressed.connect(func():
+		_touches.clear()
+		_dragging = false
+		_wardrobe.show()
+	)
 	b.pressed.connect(func() -> void:
 		Audio.play("checkpoint")
 		_menu.show_menu()
@@ -238,6 +269,19 @@ func _build_scenery() -> void:
 	scenery.add_child(land)
 	for i in Game.island_count():
 		var isl := Game.island_data(i)
+		if Game.storybook:
+			var island := Game.Style.Landscape.new()
+			island.mode = "island"
+			island.variant = i
+			island.castle = isl.biome in ["livada", "bajka", "slatkisi"]
+			island.position = isl.pos
+			island.extent = isl.size
+			island.tint = BiomeArt.PALETTES.get(isl.biome, BiomeArt.PALETTES.livada).ground.lerp(Color("fff3ee"), 0.38)
+			land.add_child(island)
+			if not island.castle:
+				BiomeArt.draw_decor(island, isl.biome, Vector2.ZERO, isl.size * 0.8,
+					BiomeArt.PALETTES[isl.biome], rng, 0.85)
+			continue
 		BiomeArt.draw_island(land, String(isl["biome"]),
 			isl["pos"], isl["size"], 1000 + i * 137)
 
@@ -310,6 +354,7 @@ func _add_ocean_waves(rng: RandomNumberGenerator) -> void:
 	# Scenery-ja sa z_index 0, pa je negativna vrednost gurala more ispod
 	# njega i dodaci se nisu videli uopste (video na snimku arhipelaga).
 	# Ostrva se crtaju posle, u istom Scenery, pa ostaju iznad.
+	zones.visible = not Game.storybook
 	zones.z_index = Z_WATER_ZONES
 	scenery.add_child(zones)
 	for i in 70:
@@ -605,6 +650,13 @@ func _add_dot(index: int) -> void:
 	var biome_col: Color = BiomeArt.PALETTES.get(
 		String(isl.get("biome", "livada")), BiomeArt.PALETTES["livada"])["ground"]
 
+	if Game.storybook:
+		biome_col = Color("e45b96")
+		if unlocked:
+			for i in 8:
+				var petal := _dot_circle(15, Color("ff94c2"))
+				petal.position = Vector2.UP.rotated(i * PI / 4) * 33
+				dot.add_child(petal)
 	# Senka na tlu.
 	var shadow := _dot_circle(DOT_R * 1.05, Color(0.15, 0.2, 0.28, 0.22))
 	shadow.position = Vector2(2, DOT_R * 0.5)
@@ -856,7 +908,7 @@ func _poly_pts(parent: Node, col: Color, points: PackedVector2Array) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 
-	if _is_web:
+	if _is_web and not _wardrobe.visible:
 		_poll_web_commands()
 
 	# Glatko zumiranje. Posle promene zuma se granice menjaju (pri odzumu
@@ -890,7 +942,7 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	# Dok je meni otvoren mapa ne reaguje - inace SPACE ulazi u nivo
 	# iza menija, a prevlacenje pomera mapu ispod panela.
-	if _entering or (_menu != null and _menu.is_shown()):
+	if _entering or (_wardrobe != null and _wardrobe.visible) or (_menu != null and _menu.is_shown()):
 		return
 
 	# --- ZUM: skrol misa / trackpad ---
@@ -982,7 +1034,7 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# Dok je meni otvoren mapa ne reaguje - inace SPACE ulazi u nivo
 	# iza menija, a prevlacenje pomera mapu ispod panela.
-	if _entering or (_menu != null and _menu.is_shown()):
+	if _entering or (_wardrobe != null and _wardrobe.visible) or (_menu != null and _menu.is_shown()):
 		return
 
 	# --- IZBOR NIVOA ---
@@ -1076,7 +1128,8 @@ func _update_selection() -> void:
 	else:
 		var b := Game.best_for(_selected)
 		if b.is_empty():
-			info.text = "%s  ·  SPACE ili dodir = igraj" % String(isl.get("name", ""))
+			var hint := "Dodirni za igru" if DisplayServer.is_touchscreen_available() else "SPACE ili klik za igru"
+			info.text = "%s  ·  %s" % [isl.get("name", ""), hint]
 		else:
 			info.text = "Najbolje: %d zvezdica   vreme %d:%02d" % [
 				int(b.get("stars", 0)),
@@ -1104,7 +1157,6 @@ func _enter_level() -> void:
 	_entering = true
 	Audio.play("star")
 	Game.current_level = _selected
-	Audio.stop_music()
 	get_tree().change_scene_to_file(String(Game.level_data(_selected)["scene"]))
 
 

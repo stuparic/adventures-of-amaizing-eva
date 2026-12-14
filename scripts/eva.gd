@@ -22,6 +22,10 @@ const WORLD_WIDTH_DESKTOP := 560.0
 const PHONE_MAX_SHORT_SIDE := 500.0
 const TABLET_MAX_SHORT_SIDE := 780.0
 
+const MIN_VIEW_HEIGHT := 248.0
+const TouchControls := preload("res://scripts/touch_controls.gd")
+var touch: TouchControls
+var _jump_held := false
 var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
 var _invuln_timer := 0.0
@@ -130,23 +134,32 @@ func _fit_camera() -> void:
 	elif short_side < TABLET_MAX_SHORT_SIDE:
 		target_width = WORLD_WIDTH_TABLET
 
-	var z := vp.x / target_width
+	# Na širokom telefonu ostavi mesta i za vrh skoka i za doskok.
+	var z := minf(vp.x / target_width, vp.y / MIN_VIEW_HEIGHT)
 	camera.zoom = Vector2(z, z)
-	camera.offset = Vector2(24.0, 10.0) * (2.25 / z)
+	camera.offset = Vector2(48.0 * _facing, 0.0)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_jump_buffer_timer = 0.0
 
 
 func _physics_process(delta: float) -> void:
 	if _is_dead:
 		return
 
+	_jump_held = Input.is_action_pressed("jump") or (touch != null and touch.jump_held)
 	_tick_timers(delta)
 	_apply_gravity(delta)
-	_handle_horizontal()
+	_handle_horizontal(delta)
 	_handle_jump()
 
 	_was_on_floor = is_on_floor()
 	move_and_slide()
 	_animate(delta)
+	# Pogled unapred klizi pri promeni smera, bez trzaja na kratke dodire.
+	camera.offset.x = lerpf(camera.offset.x, 48.0 * _facing, 1.0 - exp(-5.0 * delta))
 
 
 func _tick_timers(delta: float) -> void:
@@ -170,7 +183,7 @@ func _apply_gravity(delta: float) -> void:
 	# U VODI: gravitacija je slaba, a drzanje skoka plivа nagore.
 	if _in_water:
 		var wg := _base_gravity * SWIM_GRAVITY
-		if _can_swim and Input.is_action_pressed("jump"):
+		if _can_swim and _jump_held:
 			velocity.y = maxf(velocity.y + SWIM_UP * delta * 6.0, SWIM_UP)
 		else:
 			velocity.y = minf(velocity.y + wg * delta, SWIM_MAX_FALL)
@@ -182,7 +195,7 @@ func _apply_gravity(delta: float) -> void:
 	var g := _base_gravity * _gc("PLAYER_GRAVITY_SCALE")
 
 	# LEBDENJE: dok drzi skok i pada, spusta se kao na padobranu.
-	if power == "glide" and velocity.y > 0.0 and Input.is_action_pressed("jump"):
+	if power == "glide" and velocity.y > 0.0 and _jump_held:
 		velocity.y = minf(velocity.y + _base_gravity * GLIDE_GRAVITY * delta, 110.0)
 		return
 
@@ -192,31 +205,36 @@ func _apply_gravity(delta: float) -> void:
 	# 1.7 tap davao 113px a drzanje 171px - razlika od 51%, pa dete koje ne
 	# drzi taster nije moglo da preskoci ni obicnu prazninu. Sa 1.2 tap nosi
 	# 194px: prelazi sve, a drzanje i dalje nosi dalje.
-	if velocity.y < 0.0 and not Input.is_action_pressed("jump"):
+	if velocity.y < 0.0 and not _jump_held:
 		g *= 1.2
 
 	velocity.y = minf(velocity.y + g * delta, 700.0)
 
 
-func _handle_horizontal() -> void:
+func _handle_horizontal(delta: float) -> void:
 	var dir := Input.get_axis("move_left", "move_right")
+
+	if touch != null and touch.direction != 0:
+		dir = touch.direction
 
 	if absf(dir) > 0.01:
 		# Milost 2: nema inercije/klizanja. Pusti taster - odmah stane.
 		# Mario ima momentum; za dete je to izvor frustracije.
 		velocity.x = dir * _gc("PLAYER_SPEED")
 		_facing = 1 if dir > 0.0 else -1
-		body_visual.scale.x = _facing
+		body_visual.scale.x = absf(body_visual.scale.x) * _facing
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, _gc("PLAYER_SPEED") * 0.4)
+		velocity.x = move_toward(velocity.x, 0.0, _gc("PLAYER_SPEED") * 24.0 * delta)
 
 
 func _handle_jump() -> void:
-	if Input.is_action_just_pressed("jump"):
+	var tapped := touch != null and touch.consume_jump()
+	if tapped or Input.is_action_just_pressed("jump"):
 		_jump_buffer_timer = _gc("JUMP_BUFFER_TIME")
 
-	# U vodi skok = plivanje, obradjeno u _apply_gravity.
+	# Zaveslaj ne sme da postane dodatni skok pri izlasku iz vode.
 	if _in_water:
+		_jump_buffer_timer = 0.0
 		return
 
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
@@ -343,11 +361,8 @@ func fall_out() -> void:
 
 
 func _respawn_at_checkpoint() -> void:
-	velocity = Vector2.ZERO
-	_invuln_timer = _gc("INVULN_TIME")
 	var g := _game()
-	if g != null and bool(g.has_checkpoint):
-		global_position = g.checkpoint_position
+	revive_at(g.checkpoint_position if g != null and bool(g.has_checkpoint) else global_position)
 	respawned.emit()
 
 
@@ -360,6 +375,15 @@ func _die() -> void:
 func revive_at(pos: Vector2) -> void:
 	_is_dead = false
 	velocity = Vector2.ZERO
+	_jump_buffer_timer = 0.0
+	_coyote_timer = 0.0
+	_air_jumps = 0
+	_in_water = false
+	_can_swim = false
+	if touch != null:
+		touch.consume_jump()
 	global_position = pos
+	camera.align()
+	camera.reset_smoothing()
 	body_visual.visible = true
 	_invuln_timer = _gc("INVULN_TIME")

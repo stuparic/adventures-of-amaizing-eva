@@ -70,7 +70,6 @@ func _on_body(body: Node) -> void:
 	# Ako postoji snimljeni glas, on ide na winning screenu - fanfara bi ga
 	# zagusila. Bez glasa: fanfara + pobednicka tema kao i pre.
 	if not Audio.has_voice_win():
-		Audio.play("win")
 		Audio.play_win_music()
 
 	var tw := create_tween()

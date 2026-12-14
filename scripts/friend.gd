@@ -66,6 +66,8 @@ func friend_name() -> String:
 
 
 func _ready() -> void:
+	if Game.storybook:
+		Game.Style.trinket(cage, "bubble")
 	body_entered.connect(_on_body)
 	_draw_friend()
 
@@ -109,7 +111,6 @@ func _on_body(body: Node) -> void:
 	# Ako snimka nema, ide stari put: opsti glas ili fanfara.
 	if not Audio.play_friend_voice(kind):
 		if not Audio.has_voice_win():
-			Audio.play("win")
 			Audio.play_win_music()
 
 	Game.rescued_friend = friend_name()
@@ -131,6 +132,11 @@ func _draw_friend() -> void:
 	visual.add_child(body)
 	visual.move_child(body, 0)
 
+	if Game.storybook and kind in ["maca", "veverica", "zeka"]:
+		var pet := preload("res://scripts/storybook/pet.gd").new()
+		pet.kind = kind
+		body.add_child(pet)
+		return
 	match kind:
 		"kuca":     _draw_dog(body)
 		"zeka":     _draw_bunny(body)

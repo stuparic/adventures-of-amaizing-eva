@@ -57,6 +57,14 @@ static func draw_platform(parent: StaticBody2D, rect: Rect2, kind: String) -> vo
 	shape.shape = box
 	shape.position = rect.position + rect.size * 0.5
 	parent.add_child(shape)
+	if Game.storybook:
+		var art := Game.Style.Landscape.new()
+		art.position = rect.position
+		art.extent = rect.size
+		art.mode = "platform"
+		art.material_kind = kind
+		parent.add_child(art)
+		return
 
 	var w := rect.size.x
 	var h := rect.size.y

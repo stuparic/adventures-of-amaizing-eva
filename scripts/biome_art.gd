@@ -149,7 +149,11 @@ static func draw_island(parent: Node2D, biome: String, center: Vector2,
 	# Sa 2.6 velika ostrva i dalje izgledaju puna - decor je i tako gust.
 	var density := clampf((size.x * size.y) / (300.0 * 190.0), 0.5, 2.6)
 
-	# Vegetacija i detalji po biomu.
+	draw_decor(parent, biome, center, size, pal, rng, density)
+
+
+static func draw_decor(parent: Node2D, biome: String, center: Vector2, size: Vector2,
+		pal: Dictionary, rng: RandomNumberGenerator, density: float) -> void:
 	match biome:
 		"livada":   _decor_livada(parent, center, size, pal, rng, density)
 		"plaza":    _decor_plaza(parent, center, size, pal, rng, density)
