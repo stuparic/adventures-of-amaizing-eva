@@ -3,7 +3,11 @@ extends RefCounted
 const Doll := preload("res://scripts/storybook/doll.gd")
 const Trinket := preload("res://scripts/storybook/trinket.gd")
 const Landscape := preload("res://scripts/storybook/landscape.gd")
-const OUTFITS := {"flower": "Cvetna Eva", "bunny": "Zeka Eva", "classic": "Klasična"}
+const OUTFITS := {
+	"flower": "Cvetić", "bunny": "Zeka", "princess": "Princeza", "unicorn": "Jednorog",
+	"pixie": "Vila", "mermaid": "Sirena", "classic": "Klasična",
+}
+const STARS := {"flower": 0, "bunny": 0, "princess": 3, "unicorn": 8, "pixie": 14, "mermaid": 22, "classic": 0}
 const MAPS := {
 	"livada_1": {"name": "Vrt mašnica", "scene": "res://scenes/levels/vrt.tscn"},
 	"livada_3": {"name": "Dugine stepenice", "scene": "res://scenes/levels/duga.tscn"},
@@ -23,6 +27,12 @@ static func dress(actor: Node, outfit: String, moving := false) -> void:
 	if moving:
 		doll.actor = actor as CharacterBody2D
 	replace_visual(actor.get_node("Visual"), doll)
+
+
+static func badge(parent: Node, kind: String) -> void:
+	var item := Trinket.new()
+	item.kind = kind
+	parent.add_child(item)
 
 
 static func trinket(parent: Node, kind: String) -> void:

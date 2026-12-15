@@ -70,16 +70,23 @@ var _chosen := 0
 var _swatches: Array[Node2D] = []
 
 
+# Jedan dodir boji ceo deo lepeze, uključujući uska polja.
+const SECTIONS := [[0,1], [2,3,4,5], [6,7,8,9,10,11], [12,13,14,15], [16], [17]]
+
+
 func _setup() -> void:
 	friend_kind = "delfin"
 	biome = "plaza"
 	task_text = "Izaberi boju pa oboji školjku!"
-	set_total_steps(FIELDS.size())
+	set_total_steps(SECTIONS.size() if Game.storybook else FIELDS.size())
 
 
 func _ready() -> void:
 	super()
 	_build_shell()
+	if Game.storybook:
+		for item in _fields + _outlines:
+			item.scale = Vector2.ONE * 1.32
 	_build_palette()
 	_highlight_swatch()
 
@@ -96,6 +103,7 @@ func _ready() -> void:
 ## svetske koordinate i vidi u kom je poligonu. Ne zavisi od fizike,
 ## slojeva kolizije ni pickinga, i radi isto na misu i na dodiru.
 func _input(event: InputEvent) -> void:
+	if _done or _steps_done >= _steps_total: return
 	var pos := Vector2.ZERO
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -122,10 +130,8 @@ func _input(event: InputEvent) -> void:
 
 	# Pa polja skoljke.
 	for i in FIELDS.size():
-		var pts := PackedVector2Array()
-		for v in FIELDS[i]:
-			pts.append(ORIGIN + (v as Vector2))
-		if Geometry2D.is_point_in_polygon(world, pts):
+		var shape := _fields[i]
+		if Geometry2D.is_point_in_polygon(shape.to_local(world), shape.polygon):
 			_paint(i)
 			get_viewport().set_input_as_handled()
 			return
@@ -171,8 +177,8 @@ func _build_shell() -> void:
 
 ## Paleta boja - kuglice dole, dovoljno velike za detinji prst.
 func _build_palette() -> void:
-	var y := 210.0
-	var step := 78.0
+	var y := 240.0 if Game.storybook else 210.0
+	var step := 106.0 if Game.storybook else 78.0
 	var x0 := ORIGIN.x - step * float(PALETTE.size() - 1) * 0.5
 
 	for i in PALETTE.size():
@@ -220,8 +226,26 @@ func _paint(index: int) -> void:
 	if index < 0 or index >= _fields.size():
 		return
 
-	var col := PALETTE[_chosen]
+	if _done or _steps_done >= _steps_total: return
 	var was_new := not _painted[index]
+	if Game.storybook:
+		for section in SECTIONS:
+			if index in section:
+				for field in section:
+					_fill_field(field)
+				break
+	else:
+		_fill_field(index)
+	if was_new:
+		step_done()
+		if _steps_done == _steps_total:
+			_finish()
+	else:
+		Audio.play("star", 0.15)
+
+
+func _fill_field(index: int) -> void:
+	var col := PALETTE[_chosen]
 
 	# Prebojavanje je dozvoljeno - dete moze da menja boju.
 	var tw := create_tween()
@@ -229,26 +253,14 @@ func _paint(index: int) -> void:
 
 	# Kratki "pop" da se vidi koje polje je obojeno.
 	var pop := create_tween()
-	pop.tween_property(_fields[index], "scale", Vector2(1.04, 1.04), 0.08)
-	pop.tween_property(_fields[index], "scale", Vector2.ONE, 0.18) \
+	pop.tween_property(_fields[index], "scale", Vector2.ONE * (1.37 if Game.storybook else 1.04), 0.08)
+	pop.tween_property(_fields[index], "scale", Vector2.ONE * (1.32 if Game.storybook else 1.0), 0.18) \
 		.set_trans(Tween.TRANS_ELASTIC)
-
-	if not was_new:
-		Audio.play("star", 0.15)
-		return
 
 	_painted[index] = true
 	# Obod nestaje - polje je "gotovo".
 	var fade := create_tween()
 	fade.tween_property(_outlines[index], "modulate:a", 0.0, 0.3)
-
-	step_done()
-
-	# Sva polja obojena?
-	for done in _painted:
-		if not done:
-			return
-	_finish()
 
 
 func _finish() -> void:
@@ -259,7 +271,7 @@ func _finish() -> void:
 
 	for f in _fields:
 		var tw := create_tween()
-		tw.tween_property(f, "scale", Vector2(1.12, 1.12), 0.4) \
+		tw.tween_property(f, "scale", Vector2.ONE * (1.42 if Game.storybook else 1.12), 0.4) \
 			.set_trans(Tween.TRANS_BACK)
 
 	# Paleta se skloni.

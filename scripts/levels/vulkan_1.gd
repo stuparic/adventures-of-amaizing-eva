@@ -28,6 +28,7 @@ func _setup() -> void:
 
 
 func intro_text() -> String:
+	if Game.storybook: return "Preskoči lavu!\nSPACE, SPACE"
 	return "Lava! Kamen puca.\nSkači dva puta: SPACE, SPACE"
 
 

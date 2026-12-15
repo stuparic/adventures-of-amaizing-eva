@@ -127,7 +127,7 @@ func _draw_friend() -> void:
 	visual.add_child(body)
 	visual.move_child(body, 0)
 
-	if Game.storybook and kind in ["maca", "veverica", "zeka"]:
+	if Game.storybook:
 		var pet := preload("res://scripts/storybook/pet.gd").new()
 		pet.kind = kind
 		body.add_child(pet)

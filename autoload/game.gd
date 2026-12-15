@@ -365,7 +365,7 @@ func mark_completed(index: int, stars: int, seconds: float) -> void:
 	elif total_stars > 0:
 		# Rezultat nije bolji, ali maksimum ipak zapamti - stariji zapisi
 		# ga nemaju, pa se dopunjava prvim sledecim prolazom.
-		best[id]["max"] = total_stars
+		best[id]["max"] = maxi(int(prev.get("stars", 0)), total_stars)
 
 
 ## Ukupno sakupljenih zvezdica preko svih nivoa - "high score" igre.
@@ -413,9 +413,34 @@ func best_for(index: int) -> Dictionary:
 const Style := preload("res://scripts/storybook/style.gd")
 const OUTFIT_PATH := "user://outfit.cfg"
 var outfit := "flower"
+var home := {}
+var greeted := false
+var map_greeted := false
+const BABIES := {"pile": "ptica", "iskrica": "zmajcic", "pahuljica": "pingvin"}
 var storybook: bool:
 	get:
 		return outfit != "classic"
+
+
+func residents() -> Array[String]:
+	var pets: Array[String] = []
+	for i in level_count():
+		if level_completed(i):
+			pets.append(LEVELS[i].friend)
+	for baby in BABIES:
+		if home.get("egg_" + baby, false) and not pets.has(baby):
+			pets.append(baby)
+	return pets
+
+
+func companion() -> String:
+	var pet := String(home.get("buddy", ""))
+	return pet if pet in residents() else ""
+
+
+func remember(key: String, value: Variant) -> void:
+	home[key] = value
+	save_progress()
 
 
 func choose_outfit(key: String) -> void:
@@ -431,7 +456,13 @@ func choose_outfit(key: String) -> void:
 const SAVE_PATH := "user://progress.json"
 
 
+var touch_device := false
+
+
 func _ready() -> void:
+	touch_device = DisplayServer.is_touchscreen_available()
+	if touch_device:
+		Engine.max_fps = 60
 	var config := ConfigFile.new()
 	if config.load(OUTFIT_PATH) == OK:
 		var key: Variant = config.get_value("style", "outfit", "flower")
@@ -507,7 +538,7 @@ func save_progress() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		return
-	f.store_string(JSON.stringify({"completed": completed, "best": best}))
+	f.store_string(JSON.stringify({"completed": completed, "best": best, "home": home}))
 	f.close()
 
 
@@ -528,6 +559,8 @@ func load_progress() -> void:
 		completed = d["completed"]
 	if d.has("best") and typeof(d["best"]) == TYPE_DICTIONARY:
 		best = d["best"]
+	if d.get("home") is Dictionary:
+		home = d.home
 
 
 ## Za testiranje: obrisi napredak.
@@ -536,6 +569,7 @@ func reset_progress() -> void:
 	returning_from_level = false
 	completed.clear()
 	best.clear()
+	home.clear()
 	save_progress()
 
 # --- Stanje tokom igre ---
@@ -597,6 +631,8 @@ func add_star() -> void:
 
 
 func take_damage() -> void:
+	if storybook and hearts <= 1:
+		return
 	hearts -= 1
 	hearts_changed.emit(hearts)
 	if hearts <= 0:

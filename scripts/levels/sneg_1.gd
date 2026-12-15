@@ -27,6 +27,7 @@ func _setup() -> void:
 
 
 func intro_text() -> String:
+	if Game.storybook: return "Prati zvezdice!\nDrži SPACE da lebdiš"
 	return "Led puca!\nDrži SPACE da lebdiš"
 
 
@@ -137,6 +138,7 @@ func _draw_snow(_lvl: Node) -> void:
 
 	var bg := Node2D.new()
 	bg.z_index = -6
+	if Game.storybook: bg.modulate.a = 0.48
 	add_child(bg)
 
 	# Hladno nebo - plavicasti sloj.

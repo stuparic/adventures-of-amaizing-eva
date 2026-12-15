@@ -1,6 +1,5 @@
 extends Node
 
-const Friend := preload("res://scenes/friend.tscn")
 const Atlas := preload("res://scenes/overview_flower.webp")
 const INK := Color("543663")
 const PINK := Color("cb427b")
@@ -22,7 +21,7 @@ func _ready() -> void:
 	map.info.hide()
 	_bar("Svet", "SVET", Vector2(18, 16), 156, TEAL, _world, "globe")
 	_bar("Izgled", "IZGLED", Vector2(188, 16), 184, PINK, map._wardrobe.show, "flower")
-	_bar("Friends", "PRIJATELJI", Vector2(-338, 16), 222, PURPLE, _friends, "paw")
+	_bar("Friends", "SELO", Vector2(-309, 16), 190, PURPLE, _friends, "paw")
 	_bar("Settings", "", Vector2(-98, 16), 80, TEAL, _settings, "gear")
 	prev = _bar("Previous", "", Vector2(32, -49), 98, PURPLE, func(): nav.visit(nav.island - 1), "left", 98)
 	next = _bar("Next", "", Vector2(-130, -49), 98, PURPLE, func(): nav.visit(nav.island + 1), "right", 98)
@@ -127,13 +126,19 @@ func on_button(point: Vector2) -> bool:
 
 func _close() -> void:
 	if popup:
+		nav.show()
+		nav.marker.show()
 		popup.queue_free()
 		popup = null
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if popup and event.is_action_pressed("ui_cancel"):
-		_close()
+		var content := popup.get_child(0)
+		if content.has_method("back"):
+			content.back()
+		else:
+			_close()
 		get_viewport().set_input_as_handled()
 
 
@@ -225,29 +230,20 @@ func _world() -> void:
 
 
 func _friends() -> void:
-	var grid := _grid("Moji prijatelji   %d / %d" % [Game.completed_count(), Game.playable_count()], 11)
-	for i in Game.level_count():
-		var tile := Control.new()
-		tile.custom_minimum_size = Vector2(91, 118)
-		grid.add_child(tile)
-		var saved := Game.level_completed(i)
-		tile.draw.connect(func(): tile.draw_circle(Vector2(46, 59), 44, Color("ffe0ef") if saved else Color("e9e2f1")))
-		if saved:
-			var friend := Friend.instantiate()
-			friend.kind = Game.level_data(i).friend
-			friend.monitoring = false
-			friend.position = Vector2(46, 59)
-			friend.scale = Vector2.ONE * 2.25
-			tile.add_child(friend)
-			friend.get_node("Visual/Cage").hide()
-			friend.set_process(false)
-		else:
-			var mark := Label.new()
-			mark.text = "?"
-			mark.add_theme_color_override("font_color", Color("9986af"))
-			mark.add_theme_font_size_override("font_size", 34)
-			mark.position = Vector2(37, 34)
-			tile.add_child(mark)
+	# Selo pokriva celu mapu, pa je ne crtamo ispod njega.
+	nav.hide()
+	nav.marker.hide()
+	popup = ColorRect.new()
+	popup.color = Color("b2e599")
+	popup.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(popup)
+	var village := preload("res://scripts/storybook/village.gd").new()
+	village.closed.connect(_close)
+	popup.add_child(village)
+	if not Game.greeted and not Audio.is_muted():
+		Game.greeted = true
+		Audio.stop_speech()
+		Audio.greeting("encourage_43")
 
 
 func _settings() -> void:

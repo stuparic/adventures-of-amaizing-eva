@@ -109,7 +109,7 @@ func _setup() -> void:
 	task_text = "Obuci Budžumboru! Dodirni šta ti se sviđa."
 	# Pet koraka - pet PRAVIH kategorija (police ima cetiri reda jer
 	# naocare i narukvica dele jedan).
-	set_total_steps(5)
+	set_total_steps(4 if Game.storybook else 5)
 
 
 func _ready() -> void:
@@ -168,6 +168,8 @@ func _input(event: InputEvent) -> void:
 ## narukvice. Klik se preslikava u pravu kategoriju, a red "detalji" pamti
 ## izbor samo da bi zlatni okvir znao koju karticu da oznaci.
 func _pick(shelf_cat: String, index: int) -> void:
+	if _steps_done >= _steps_total: return
+	var first_in_row := int(_chosen[shelf_cat]) < 0
 	var cat := shelf_cat
 	var idx := index
 	if shelf_cat == "detalji":
@@ -191,7 +193,8 @@ func _pick(shelf_cat: String, index: int) -> void:
 	_refresh_highlight(shelf_cat)
 	_dress_doll(cat)
 
-	if was_new:
+	var progressed := first_in_row if Game.storybook else was_new
+	if progressed:
 		step_done()
 	else:
 		# Promena vec izabranog - zvuk, ali ne racuna se kao nov korak.
@@ -199,9 +202,8 @@ func _pick(shelf_cat: String, index: int) -> void:
 
 	# Svih pet delova izabrano? Gotovo. Proveravaju se PRAVE kategorije
 	# (naocare i narukvica odvojeno), ne redovi police.
-	for c in ["haljina", "cipele", "sesir", "naocare", "narukvica"]:
-		if int(_chosen[c]) < 0:
-			return
+	if _steps_done < _steps_total:
+		return
 	await get_tree().create_timer(0.5).timeout
 	_celebrate_doll()
 	win()

@@ -40,6 +40,12 @@ func _sky() -> void:
 	var w := extent.x
 	var h := extent.y
 	var end := Color("fff0da")
+	if Game.home.get("phase",0) == 1:
+		tint = Color("ffb6c1")
+		end = Color("ffe2a2")
+	elif Game.home.get("phase",0) == 2:
+		tint = Color("605698")
+		end = Color("bf9bd5")
 	for i in 96:
 		draw_rect(Rect2(0, i * h / 96.0, w, h / 96.0 + 1), tint.lerp(end, i / 96.0))
 	var rng := RandomNumberGenerator.new()

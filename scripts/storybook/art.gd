@@ -1,14 +1,23 @@
 extends Node2D
 ## Osnovni oblici u lokalnim koordinatama, bez dodatnih čvorova za svaki detalj.
+const OVAL := preload("res://scenes/oval.svg")
 const INK := Color("593956")
 const ROSE := Color("fa679e")
 const CREAM := Color("fff8e8")
 const GOLD := Color("ffcd59")
 
 
+# Sve cvetove i lica crtamo istom maskom kako bi ih GPU grupisao.
+func _enter_tree() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
 func oval(p: Vector2, radii: Vector2, color: Color, angle := 0.0) -> void:
-	draw_set_transform(p, angle, radii / 32.0)
-	draw_circle(Vector2.ZERO, 32.0, color, true, -1, true)
+	if angle == 0.0:
+		draw_texture_rect(OVAL, Rect2(p - radii, radii * 2), false, color)
+		return
+	draw_set_transform(p, angle)
+	draw_texture_rect(OVAL, Rect2(-radii, radii * 2), false, color)
 	draw_set_transform(Vector2.ZERO)
 
 

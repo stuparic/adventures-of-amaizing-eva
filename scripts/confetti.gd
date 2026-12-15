@@ -32,13 +32,16 @@ func start() -> void:
 	for i in COUNT:
 		var size := rng.randf_range(7.0, 14.0)
 		var p := Polygon2D.new()
-		p.color = COLORS[rng.randi() % COLORS.size()]
-		p.polygon = PackedVector2Array([
-			Vector2(-size * 0.5, -size * 0.5),
-			Vector2(size * 0.5, -size * 0.5),
-			Vector2(size * 0.5, size * 0.5),
-			Vector2(-size * 0.5, size * 0.5),
-		])
+		if Game.storybook:
+			preload("res://scripts/storybook/sprinkles.gd").decorate(p, i, size * 1.2)
+		else:
+			p.color = COLORS[rng.randi() % COLORS.size()]
+			p.polygon = PackedVector2Array([
+				Vector2(-size * 0.5, -size * 0.5),
+				Vector2(size * 0.5, -size * 0.5),
+				Vector2(size * 0.5, size * 0.5),
+				Vector2(-size * 0.5, size * 0.5),
+			])
 		p.position = Vector2(
 			rng.randf_range(0.0, _area.x),
 			rng.randf_range(-_area.y * 0.8, -10.0)

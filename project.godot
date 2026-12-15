@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 
 driver/mix_rate=44100
 driver/mix_rate.web=0
+driver/output_latency.web=85
 
 [autoload]
 

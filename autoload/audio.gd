@@ -267,6 +267,10 @@ func stop_speech() -> void:
 	if not speaking():
 		return
 	_voice_friend.stop()
+	restore_music()
+
+
+func restore_music() -> void:
 	if _duck_tween:
 		_duck_tween.kill()
 	_gain_db = MUSIC_DB
@@ -474,3 +478,10 @@ func _load_mode() -> void:
 		_muted = bool((parsed as Dictionary)["muted"])
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_MUSIC), _muted)
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_SFX), _muted)
+
+
+func greeting(key: String) -> void:
+	if not _muted and not speaking():
+		var stream := _load_friend_voice(key, false)
+		if stream:
+			_play_speech(stream)

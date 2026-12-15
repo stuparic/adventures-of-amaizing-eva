@@ -3,6 +3,7 @@ extends "res://scripts/storybook/art.gd"
 var outfit := "flower"
 var actor: CharacterBody2D
 var _time := 0.0
+var _next_draw := 0.0
 var _step := 0.0
 var _air := false
 
@@ -11,6 +12,11 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	_time += delta
+	if Game.touch_device:
+		if _time < _next_draw:
+			return
+		# Pozicija se pomera punom brzinom. Ređe menjamo samo pozu.
+		_next_draw = _time + (0.032 if actor else 0.08)
 	if actor != null:
 		_air = not actor.is_on_floor()
 		_step = sin(_time * 17.0) * minf(absf(actor.velocity.x) / 162.0, 1.0)
@@ -23,23 +29,40 @@ func _draw() -> void:
 	var dress := Color("9a72ee") if bunny else (Color("48c7bc") if fairy else ROSE)
 	var hair := Color("ff9659") if fairy else Color("ffd665")
 	var shadow := Color("cc603b") if fairy else Color("d98b43")
+	if not fairy:
+		match outfit:
+			"unicorn": dress = Color("bf87ed")
+			"princess": dress = Color("f26490")
+			"pixie": dress = Color("48c99c")
+			"mermaid": dress = Color("40bcd2")
+		hair = Color(["ffd665", "9c6349", "533d61", "f98dae", "e97146"][int(Game.home.get("hair", 0)) % 5])
+		shadow = hair.darkened(0.24)
 	var skin := Color("ffe2c9")
 	var bob := sin(_time * 3.2) * 0.35
 	var head := Vector2(0, -9 + bob)
 	for side in [-1, 1]:
 		var s := float(side)
-		if fairy:
+		if fairy or outfit == "pixie":
 			oval(Vector2(s * 9, 1), Vector2(4, 8), Color("e6fcff"), s * 0.72)
 			oval(Vector2(s * 9, 5), Vector2(3, 5), Color("a7eefa"), s * 1.9)
 		var tail := head + Vector2(s * 9.2, 1 + sin(_time * 4 + s) * 0.7)
+		var cut := 0 if fairy else int(Game.home.get("cut", 0))
+		if cut == 1:
+			tail.y -= 8
+		elif cut == 2:
+			oval(tail + Vector2(0, 5), Vector2(4.4, 11), hair, -s * 0.2)
 		oval(tail, Vector2(4.5, 6.4), shadow, -s * 0.35)
 		oval(tail + Vector2(0, -0.9), Vector2(4, 5.5), hair, -s * 0.35)
 		dot(tail + Vector2(0, -4.5), 2.1, dress)
 		var stride := 1.0 if _air else _step
 		var foot := Vector2(s * (3.0 + 1.9 * stride), 11 - maxf(0, s * stride) * 2)
-		draw_line(Vector2(s * 2.5, 4), foot, CREAM, 3.5, true)
-		oval(foot, Vector2(2.9, 1.85), dress.darkened(0.22))
-		oval(foot - Vector2(0, 0.6), Vector2(2.55, 1.25), dress)
+		if outfit == "mermaid":
+			oval(Vector2(0, 6), Vector2(6.6, 7), dress)
+			oval(Vector2(s * 3.2, 12), Vector2(4.6, 2.2), Color("71ead8"), -s * 0.5)
+		else:
+			draw_line(Vector2(s * 2.5, 4), foot, CREAM, 3.5, true)
+			oval(foot, Vector2(2.9, 1.85), dress.darkened(0.22))
+			oval(foot - Vector2(0, 0.6), Vector2(2.55, 1.25), dress)
 		var hand := Vector2(s * 8, -2 if _air else 3 + s * _step * 2)
 		draw_line(Vector2(s * 3, 0), hand, skin, 3.2, true)
 		dot(hand, 1.85, skin)
@@ -77,5 +100,23 @@ func _draw() -> void:
 			oval(ear, Vector2(3.1, 7.3), CREAM, s * 0.29)
 			oval(ear, Vector2(1.55, 5.25), Color("ffb3cb"), s * 0.29)
 		draw_arc(head, 10.1, PI + 0.44, TAU - 0.44, 30, CREAM, 2.1, true)
+	if outfit == "princess":
+		for i in [-1, 0, 1]:
+			oval(head + Vector2(i * 3.6, -10), Vector2(2.1, 4 if i else 5), GOLD, i * 0.36)
+			dot(head + Vector2(i * 4.6, -13 if i else -15), 1.3, CREAM)
+		oval(head + Vector2(0,-8), Vector2(6, 1.7), GOLD)
+		dot(head + Vector2(0,-10), 1.7, ROSE)
+	elif outfit == "unicorn":
+		for s in [-1, 1]:
+			oval(head + Vector2(7 * s,-9), Vector2(2.6,5), CREAM, s * 0.55)
+		for i in 6:
+			dot(head + Vector2(0, -9 - 1.65 * i), 3.1 - 0.42 * i, GOLD if i % 2 else CREAM)
+		for i in 4:
+			flower(head + Vector2(-5 + i * 3.2,-8), 2.5, Color(["ff91bb","ffcf62","84ebdd","bdb1ff"][i]))
+	if not fairy and Game.home.get("bow", false):
+		for s in [-1,1]:
+			oval(head + Vector2(7 + 2.5*s,-6), Vector2(2.7,3.5), ROSE, -0.3 * s)
+		dot(head + Vector2(7,-6), 1.9, CREAM)
+		return
 	flower(head + Vector2(7.4, -6.8), 3.7, Color.WHITE if fairy else ROSE)
 	flower(head + Vector2(9.9, -3.3), 2.0, CREAM)

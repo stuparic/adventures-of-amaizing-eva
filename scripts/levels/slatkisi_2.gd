@@ -14,7 +14,7 @@ extends MinigamePick
 var rounds := 5
 
 ## Ponudjeni odgovori. Do 6 - dalje petogodisnjak ne broji sigurno.
-const CHOICES: Array[int] = [2, 3, 4, 5, 6]
+var _choices: Array[int] = [2, 3, 4, 5, 6]
 
 const BTN_SIZE := 150.0
 const BTN_GAP := 16.0
@@ -34,6 +34,9 @@ func _setup() -> void:
 	friend_kind = "vevericaB"
 	biome = "slatkisi"
 	task_text = "Koliko ima bombona ukupno?"
+	if Game.storybook:
+		rounds = 3
+		_choices.assign([2, 3, 4])
 	set_total_steps(rounds)
 	_rng.randomize()
 
@@ -44,7 +47,7 @@ func _setup() -> void:
 		guard += 1
 		var a := _rng.randi_range(1, 3)
 		var b := _rng.randi_range(1, 3)
-		if a + b < 2 or a + b > 6:
+		if a + b < 2 or a + b > _choices[-1]:
 			continue
 		# Ne isti zbir dva puta zaredom.
 		if _tasks.size() > 0 and (_tasks[_tasks.size() - 1][0]
@@ -81,15 +84,15 @@ func _ready() -> void:
 
 
 func _fit() -> void:
-	var w := float(CHOICES.size()) * (BTN_SIZE + BTN_GAP)
+	var w := float(_choices.size()) * (BTN_SIZE + BTN_GAP)
 	fit_stage(_stage, Vector2(maxf(w, 900.0), 640.0))
 
 
 func _build_buttons() -> void:
-	var total := float(CHOICES.size()) * BTN_SIZE \
-		+ float(CHOICES.size() - 1) * BTN_GAP
+	var total := float(_choices.size()) * BTN_SIZE \
+		+ float(_choices.size() - 1) * BTN_GAP
 	var x0 := -total * 0.5 + BTN_SIZE * 0.5
-	for i in CHOICES.size():
+	for i in _choices.size():
 		var b := Node2D.new()
 		b.position = Vector2(x0 + float(i) * (BTN_SIZE + BTN_GAP), 120.0)
 		_stage.add_child(b)
@@ -108,7 +111,7 @@ func _build_buttons() -> void:
 
 		# Cifra. Cifre POSTOJE u Godotovom web fontu.
 		var lbl := Label.new()
-		lbl.text = str(CHOICES[i])
+		lbl.text = str(_choices[i])
 		lbl.add_theme_font_size_override("font_size", 58)
 		lbl.add_theme_color_override("font_color", Color(0.6, 0.28, 0.4))
 		lbl.size = Vector2(BTN_SIZE, BTN_SIZE * 0.72)
@@ -119,7 +122,7 @@ func _build_buttons() -> void:
 		b.add_child(lbl)
 
 		# Tackice ispod cifre - dete koje ne cita cifre uparuje kolicinu.
-		var n: int = CHOICES[i]
+		var n: int = _choices[i]
 		for k in n:
 			Draw2D.circle(b, Vector2(
 				(float(k) - float(n - 1) * 0.5) * 17.0, BTN_SIZE * 0.5 - 26.0),
@@ -171,8 +174,9 @@ func _draw_candies(parent: Node2D, n: int) -> void:
 
 
 func _on_pick(index: int) -> void:
-	if CHOICES[index] != _sum:
+	if _choices[index] != _sum:
 		shake(_buttons[index])
+		hint(_buttons[_choices.find(_sum)])
 		return
 
 	busy = true

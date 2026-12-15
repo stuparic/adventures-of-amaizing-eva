@@ -41,6 +41,7 @@ const SLOT_STEP := 300.0
 const PIC_R := 82.0
 
 var _round := 0
+var _example: Node2D
 var _want := 0
 var _stage: Node2D
 var _items: Array[Node2D] = []
@@ -53,6 +54,9 @@ func _setup() -> void:
 	friend_kind = "vila"
 	biome = "bajka"
 	task_text = "Šta počinje ovim slovom?"
+	if Game.storybook:
+		rounds = 3
+		task_text = "Nađi istu sliku!"
 	set_total_steps(rounds)
 	_rng.randomize()
 
@@ -107,6 +111,15 @@ func _next_round() -> void:
 	var letter := String(task[0])
 	var correct := String(task[1])
 	_letter.text = letter
+	if Game.storybook:
+		_letter.hide()
+		var picture := Node2D.new()
+		picture.position = Vector2(0, -192)
+		_stage.add_child(picture)
+		_draw_pic(picture, correct)
+		if _example:
+			_example.queue_free()
+		_example = picture
 
 	# Dva pogresna odgovora - ne smeju poceti istim glasom.
 	var wrong: Array[String] = []
@@ -271,6 +284,7 @@ func _draw_pic(p: Node2D, kind: String) -> void:
 func _on_pick(index: int) -> void:
 	if index != _want:
 		shake(_items[index])
+		hint(_items[_want])
 		return
 
 	busy = true

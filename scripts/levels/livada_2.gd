@@ -67,6 +67,9 @@ func _setup() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var pick: Array = SHAPES[rng.randi_range(0, SHAPES.size() - 1)]
+	if Game.storybook:
+		task_text = "Dodirni zvezdicu koja sija!"
+		pick = [Vector2(0,80),Vector2(-98,-20),Vector2(-62,-89),Vector2(0,-49),Vector2(62,-89),Vector2(98,-20)]
 	_shape.clear()
 	for v in pick:
 		_shape.append(v as Vector2)
@@ -107,6 +110,10 @@ func _input(event: InputEvent) -> void:
 	# Uzmi NAJBLIZU zvezdicu u dometu, ne prvu na koju naletis - zone se
 	# preklapaju kod gustih tacaka, pa bi "prva" mogla biti pogresna.
 	var best := -1
+	if Game.storybook and _next < _dots.size() and world.distance_to(_dots[_next].position) <= 62:
+		_on_dot(_next)
+		get_viewport().set_input_as_handled()
+		return
 	var best_d := 40.0
 	for i in _dots.size():
 		var d := world.distance_to(_dots[i].position)

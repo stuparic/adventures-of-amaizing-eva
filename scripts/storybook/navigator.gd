@@ -1,6 +1,7 @@
 extends Node2D
 ## Kamera prati samo prelaz između susednih ostrva. Pregled sveta služi
 ## za direktan skok, bez putovanja preko svih ostrva između njih.
+const WAVE := preload("res://scenes/wave.svg")
 const Menu := preload("res://scripts/storybook/map_menu.gd")
 const Confetti := preload("res://scripts/confetti.gd")
 const DISTANCE := 1640.0
@@ -20,6 +21,7 @@ var _time := 0.0
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	camera.position_smoothing_enabled = false
 	camera.position = Vector2.ZERO
 	map.get_node("Ocean").hide()
@@ -43,6 +45,9 @@ func _ready() -> void:
 	_fit()
 	get_viewport().size_changed.connect(_fit)
 	_arrive(map._selected)
+	if not Game.map_greeted and Game.new_unlock == -1:
+		Game.map_greeted = true
+		Audio.greeting("welcome")
 	var next := Game.new_unlock
 	Game.new_unlock = -1
 	if next == map._selected + 1 and Game.level_unlocked(next) and Game.level_exists(next):
@@ -62,8 +67,8 @@ func _draw() -> void:
 	for i in 310:
 		var p := Vector2(rng.randf_range(-2100, 2100), rng.randf_range(-450, 450))
 		var r := rng.randf_range(7, 17)
-		for j in 2:
-			draw_arc(p + Vector2(1.55 * j * r, 0), r, 0.7, PI - 0.7, 9, Color("ffffff65"), 2.4, true)
+		var extent := Vector2(3.42, 0.82) * r
+		draw_texture_rect(WAVE, Rect2(p + Vector2(-0.93, 0.48)*r, extent), false, Color("ffffff65"))
 
 
 func _build_land(index: int) -> Node2D:
@@ -196,7 +201,7 @@ func play() -> void:
 
 
 func _process(delta: float) -> void:
-	if busy:
+	if busy or not visible:
 		return
 	_time += delta
 	marker.position.y = map._dots[map._selected].global_position.y + FOOT.y + sin(_time * 3) * 4

@@ -128,6 +128,15 @@ func show_result(stars: int, total: int, time_text: String) -> void:
 
 	# Konfeti krecu odmah - ne vezuj ih na kraj tween lanca.
 	confetti.start()
+	if Game.storybook and total > 0 and stars >= total:
+		title.text = "SVE ZVEZDICE!"
+		for i in 5:
+			var prize := Game.Style.Trinket.new()
+			prize.position = Vector2(panel.size.x/2.0 + (i-2)*66, -38 + absi(i-2)*8)
+			prize.scale = Vector2.ZERO
+			panel.add_child(prize)
+			var glow := prize.create_tween()
+			glow.tween_property(prize,"scale",Vector2.ONE*3.1,0.45).set_delay(0.45+i*0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	var tw := create_tween()
 	tw.tween_property(dim, "modulate:a", 1.0, 0.4)

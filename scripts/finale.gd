@@ -352,10 +352,13 @@ func _burst_confetti(center: Vector2, count: int) -> void:
 	for i in count:
 		var piece := Polygon2D.new()
 		var sz := randf_range(7.0, 15.0)
-		piece.color = cols[i % cols.size()]
-		piece.polygon = PackedVector2Array([
-			Vector2(-sz * 0.5, -sz * 0.5), Vector2(sz * 0.5, -sz * 0.5),
-			Vector2(sz * 0.5, sz * 0.5), Vector2(-sz * 0.5, sz * 0.5)])
+		if Game.storybook:
+			preload("res://scripts/storybook/sprinkles.gd").decorate(piece, i, sz * 1.25)
+		else:
+			piece.color = cols[i % cols.size()]
+			piece.polygon = PackedVector2Array([
+				Vector2(-sz * 0.5, -sz * 0.5), Vector2(sz * 0.5, -sz * 0.5),
+				Vector2(sz * 0.5, sz * 0.5), Vector2(-sz * 0.5, sz * 0.5)])
 		piece.position = center + Vector2(randf_range(-120, 120), 0)
 		piece.z_index = 6
 		_stage.add_child(piece)

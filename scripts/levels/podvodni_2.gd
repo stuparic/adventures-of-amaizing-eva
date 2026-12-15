@@ -29,12 +29,15 @@ var _order: Array[int] = []
 var _stage: Node2D
 var _slots: Array[Node2D] = []
 var _piece: Node2D
+var _float_tween: Tween
 
 
 func _setup() -> void:
 	friend_kind = "morskikonj"
 	biome = "podvodni"
 	task_text = "Gde ide ovaj oblik?"
+	if Game.storybook:
+		rounds = 3
 	set_total_steps(rounds)
 
 	# Randomizuj redosled: dete ne sme da nauci "prvo krug, pa kvadrat".
@@ -125,25 +128,23 @@ func _next_round() -> void:
 	_draw_shape(_piece, SHAPES[_want], SHAPE_R * 0.55, Color(1, 0.9, 0.55))
 
 	# Lagano se njise - privlaci pogled na to sta treba uklopiti.
-	# set_loops() ide POSLE tween_property, inace Godot prijavljuje
-	# "Infinite loop detected" (naucili smo na pahuljama u sneg_2).
-	var tw := create_tween()
-	tw.tween_property(_piece, "position:y", -206.0, 0.9) \
-		.set_trans(Tween.TRANS_SINE)
-	tw.tween_property(_piece, "position:y", -190.0, 0.9) \
-		.set_trans(Tween.TRANS_SINE)
-	tw.set_loops()
+	_float_tween = _piece.create_tween()
+	_float_tween.tween_property(_piece, "position:y", -206.0, 0.9).set_trans(Tween.TRANS_SINE)
+	_float_tween.tween_property(_piece, "position:y", -190.0, 0.9).set_trans(Tween.TRANS_SINE)
+	_float_tween.set_loops()
 
 
 func _on_pick(index: int) -> void:
 	if index != _want:
 		shake(_slots[index])
+		hint(_slots[_want])
 		return
 
 	busy = true
 	pop(_slots[index])
 	mark_ok(_slots[index], Vector2(0, -128.0))
 
+	_float_tween.kill()
 	# Komad "upadne" u otvor.
 	var target: Vector2 = _slots[index].position
 	var tw := create_tween()

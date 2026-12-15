@@ -29,9 +29,9 @@ extends MinigameBase
 ##   210x110 u 4x4 -> 64.0px  skala 1.0, karta ostaje krupna
 ## Visina je ogranicenje jer je bazni viewport samo 620px, pa je karta
 ## siroka a niska: sirina je ono cime prst gadja.
-const PAIRS := 8
+var pairs := 8
 const COLS := 4
-const ROWS := 4
+var rows := 4
 
 ## Velicina karte. NAMERNO velika - telefon je primarni klijent, a
 ## detinji prst je neprecizan.
@@ -84,6 +84,7 @@ var _open: Array[int] = []
 ## Zabrana klika dok se pogresan par vraca.
 var _busy := false
 var _found := 0
+var _misses := 0
 ## Mreza je u svom Node2D-u da se moze skalirati kao celina.
 var _grid: Node2D
 
@@ -92,7 +93,10 @@ func _setup() -> void:
 	friend_kind = "koala"
 	biome = "dzungla"
 	task_text = "Nađi dva ista! Dodirni kartu."
-	set_total_steps(PAIRS)
+	if Game.storybook:
+		pairs = 4
+		rows = 2
+	set_total_steps(pairs)
 
 
 func _ready() -> void:
@@ -151,7 +155,7 @@ func _fit_grid() -> void:
 		return
 
 	var total_w := COLS * CARD_W + (COLS - 1) * GAP_X
-	var total_h := ROWS * CARD_H + (ROWS - 1) * GAP_Y
+	var total_h := rows * CARD_H + (rows - 1) * GAP_Y
 
 	# Levo se ostavlja KOLONA za kavez sa prijateljem. Bez nje mreza 6x2
 	# zauzme punu sirinu i kavez nema gde - meri se da preseca karte.
@@ -200,7 +204,7 @@ func _build_cards() -> void:
 	rng.randomize()
 
 	var deck: Array[int] = []
-	for i in PAIRS:
+	for i in pairs:
 		deck.append(i)
 		deck.append(i)
 
@@ -214,7 +218,7 @@ func _build_cards() -> void:
 	# Mreza je centrirana oko (0,0) svog roditelja; _fit_grid() je posle
 	# skalira i spusta ispod naslova zadatka.
 	var total_w := COLS * CARD_W + (COLS - 1) * GAP_X
-	var total_h := ROWS * CARD_H + (ROWS - 1) * GAP_Y
+	var total_h := rows * CARD_H + (rows - 1) * GAP_Y
 	var origin := Vector2(-total_w * 0.5 + CARD_W * 0.5,
 		-total_h * 0.5 + CARD_H * 0.5)
 
@@ -281,6 +285,7 @@ func _on_match(a: int, b: int) -> void:
 	_cards[a]["done"] = true
 	_cards[b]["done"] = true
 	_open.clear()
+	_misses = 0
 	_found += 1
 	step_done()
 
@@ -294,7 +299,7 @@ func _on_match(a: int, b: int) -> void:
 			.set_trans(Tween.TRANS_BACK)
 		_glow(n)
 
-	if _found >= PAIRS:
+	if _found >= pairs:
 		await get_tree().create_timer(0.5).timeout
 		win()
 
@@ -306,6 +311,11 @@ func _on_miss(a: int, b: int) -> void:
 	# Ako je nivo u medjuvremenu resen/restartovan, ne diraj karte.
 	if not is_inside_tree():
 		return
+	_misses += 1
+	if Game.storybook and _misses >= 2:
+		for card in _cards:
+			if not card.done and card.motif == _cards[a].motif:
+				hint(card.node)
 	_flip_closed(a)
 	_flip_closed(b)
 	_open.clear()

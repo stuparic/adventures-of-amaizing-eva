@@ -46,7 +46,18 @@ func _setup() -> void:
 	pass
 
 
-## Nivo zove ovo kad dete uradi jedan korak (npr. spoji dve tacke).
+## Kratak svetlosni trag posle pogrešnog izbora.
+func hint(target: Node2D) -> void:
+	if not Game.storybook or target.has_meta("hint"):
+		return
+	target.set_meta("hint", true)
+	var tw := target.create_tween()
+	for i in 2:
+		tw.tween_property(target, "modulate", Color("ffe789"), 0.22)
+		tw.tween_property(target, "modulate", Color.WHITE, 0.22)
+	tw.tween_callback(target.remove_meta.bind("hint"))
+
+
 func step_done() -> void:
 	_steps_done += 1
 	_idle_seconds = 0.0
@@ -96,21 +107,13 @@ func _celebrate_friend() -> void:
 
 	var cage: Node2D = _friend.get_node("Visual/Cage")
 
-	# 1) Kavez puca - sipke se razlete na strane.
-	var i := 0
-	for bar in cage.get_children():
-		if not (bar is Polygon2D):
-			continue
-		var b := bar as Polygon2D
-		var dir := Vector2(-1.0 if i % 2 == 0 else 1.0, -0.5).normalized()
-		var tw := create_tween()
-		tw.set_parallel(true)
-		tw.tween_property(b, "position", b.position + dir * 90.0, 0.5) \
-			.set_ease(Tween.EASE_OUT)
-		tw.tween_property(b, "rotation", randf_range(-2.5, 2.5), 0.5)
-		tw.tween_property(b, "modulate:a", 0.0, 0.5)
-		i += 1
-
+	# U slikovnici umesto rešetki puca mehur oko prijatelja.
+	if Game.storybook:
+		var pop := create_tween().set_parallel()
+		pop.tween_property(cage, "scale", Vector2.ONE * 1.5, 0.32).set_trans(Tween.TRANS_SINE)
+		pop.tween_property(cage, "modulate:a", 0.0, 0.32)
+	else:
+		_scatter_bars(cage)
 	Audio.play("stomp")
 	# Prijatelj ide iznad crteza tokom proslave.
 	_friend.z_index = 8
@@ -140,6 +143,22 @@ func _celebrate_friend() -> void:
 	await get_tree().create_timer(1.4).timeout
 
 
+func _scatter_bars(cage: Node2D) -> void:
+	var i := 0
+	for bar in cage.get_children():
+		if not (bar is Polygon2D):
+			continue
+		var b := bar as Polygon2D
+		var dir := Vector2(-1.0 if i % 2 == 0 else 1.0, -0.5).normalized()
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(b, "position", b.position + dir * 90.0, 0.5) \
+			.set_ease(Tween.EASE_OUT)
+		tw.tween_property(b, "rotation", randf_range(-2.5, 2.5), 0.5)
+		tw.tween_property(b, "modulate:a", 0.0, 0.5)
+		i += 1
+
+
 ## Konfeti oko oslobodjenog prijatelja.
 func _burst_confetti(center: Vector2) -> void:
 	var cols := [Color(1, 0.85, 0.25), Color(0.98, 0.55, 0.75),
@@ -147,10 +166,13 @@ func _burst_confetti(center: Vector2) -> void:
 	for i in 34:
 		var piece := Polygon2D.new()
 		var sz := randf_range(6.0, 13.0)
-		piece.color = cols[i % cols.size()]
-		piece.polygon = PackedVector2Array([
-			Vector2(-sz * 0.5, -sz * 0.5), Vector2(sz * 0.5, -sz * 0.5),
-			Vector2(sz * 0.5, sz * 0.5), Vector2(-sz * 0.5, sz * 0.5)])
+		if Game.storybook:
+			preload("res://scripts/storybook/sprinkles.gd").decorate(piece, i, sz * 1.6)
+		else:
+			piece.color = cols[i % cols.size()]
+			piece.polygon = PackedVector2Array([
+				Vector2(-sz * 0.5, -sz * 0.5), Vector2(sz * 0.5, -sz * 0.5),
+				Vector2(sz * 0.5, sz * 0.5), Vector2(-sz * 0.5, sz * 0.5)])
 		piece.position = center
 		piece.z_index = 6
 		add_child(piece)

@@ -123,7 +123,10 @@ func add_hazard(r: Rect2, kind := "hot_sand") -> void:
 ##
 ## Vraca se posle `respawn` sekundi, pa nivo nikad ne postane neprohodan.
 func add_fragile(r: Rect2, kind := "ice", delay := 0.9, respawn := 2.6) -> void:
-	_fragiles.append([r, kind, delay, respawn])
+	if Game.storybook:
+		add_ground(r,kind)
+	else:
+		_fragiles.append([r, kind, delay, respawn])
 
 
 func add_star(p: Vector2) -> void:
@@ -455,6 +458,10 @@ func _spawn_animal(kind: String, pos: Vector2) -> void:
 		_: scene = PuzScene
 	var a := scene.instantiate()
 	a.position = pos
+	if Game.storybook:
+		var critter := preload("res://scripts/storybook/critter.gd").new()
+		critter.kind = kind
+		Game.Style.replace_visual(a.get_node("Visual"), critter)
 	add_child(a)
 
 
@@ -473,6 +480,19 @@ func _spawn_actors() -> void:
 	if Game.storybook:
 		Game.Style.dress(_eva, Game.outfit, true)
 		Game.Style.dress(_bud, "fairy")
+		if not Game.companion().is_empty():
+			var companion := preload("res://scripts/storybook/companion.gd").new()
+			companion.eva = _eva
+			add_child(companion)
+			_bud.follow_distance = 52
+		var life := preload("res://scripts/storybook/garden_life.gd").new()
+		life.eva = _eva
+		life.night = Game.home.get("phase",0) == 2
+		for entry in _platforms:
+			var rect: Rect2 = entry[0]
+			for x in range(48,int(rect.size.x),147):
+				life.sprouts.append(rect.position + Vector2(x,0))
+		add_child(life)
 
 	Game.set_checkpoint(start)
 

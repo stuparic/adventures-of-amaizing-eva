@@ -30,6 +30,9 @@ func _setup() -> void:
 	friend_kind = "krtica"
 	biome = "pecina"
 	task_text = "Koji je različit?"
+	if Game.storybook:
+		rounds = 3
+		slots = 3
 	set_total_steps(rounds)
 	_rng.randomize()
 
@@ -132,6 +135,7 @@ func _draw_crystal(parent: Node2D, shape: int, r: float, col: Color) -> void:
 func _on_pick(index: int) -> void:
 	if index != _odd:
 		shake(_items[index])
+		hint(_items[_odd])
 		return
 
 	busy = true

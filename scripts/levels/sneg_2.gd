@@ -75,7 +75,7 @@ func _setup() -> void:
 	friend_kind = "jez"
 	biome = "sneg"
 	task_text = "Koliko je pahulja? Dodirni broj."
-	set_total_steps(TASK_COUNT)
+	set_total_steps(3 if Game.storybook else TASK_COUNT)
 
 
 func _ready() -> void:
@@ -162,6 +162,7 @@ func _answer(n: int) -> void:
 		# Pogresno - samo zatresi. Bez kazne, bez gubljenja srca.
 		if btn_i >= 0:
 			_shake(_buttons[btn_i])
+			hint(_buttons[want - 1])
 		Audio.play("land", 0.15)
 		return
 
@@ -195,6 +196,9 @@ func _build_tasks() -> void:
 	rng.randomize()
 
 	_tasks.clear()
+	if Game.storybook:
+		_tasks.assign([2, 3, 4])
+		return
 	var guard := 0
 	while _tasks.size() < TASK_COUNT and guard < 200:
 		guard += 1
@@ -326,7 +330,7 @@ func _build_buttons() -> void:
 	var total := per_row * BTN_SIZE + (per_row - 1) * BTN_GAP
 	var x0 := -total * 0.5 + BTN_SIZE * 0.5
 
-	for i in CHOICES.size():
+	for i in (4 if Game.storybook else CHOICES.size()):
 		var row := i / per_row
 		var col := i % per_row
 		var b := Node2D.new()

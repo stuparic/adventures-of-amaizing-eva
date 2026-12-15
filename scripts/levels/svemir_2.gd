@@ -54,15 +54,15 @@ func _setup() -> void:
 	friend_kind = "robot"
 	biome = "svemir"
 	task_text = "Vuci prstom do rakete!"
-	# Koraci se racunaju po posecenim celijama; tacan broj se zna posle
-	# izbora lavirinta, pa se postavlja u _ready().
-	set_total_steps(1)
+	set_total_steps(maxi(_reachable_count() - 1, 1))
 
 
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var pick: Array = MAZES[rng.randi_range(0, MAZES.size() - 1)]
+	if Game.storybook:
+		pick = ["S001", "1101", "110E"]
 	for row in pick:
 		_grid.append(String(row))
 
@@ -71,8 +71,6 @@ func _ready() -> void:
 	# Mora dostupnih, ne svih prohodnih: lavirint 1 ima dva prolaza koja su
 	# zatvorena zidovima, pa bi sa "svih prohodnih" HUD zauvek pokazivao
 	# 9/11 i dete nikad ne bi videlo pun rezultat. Provereno BFS-om.
-	set_total_steps(maxi(_reachable_count() - 1, 1))
-
 	super()
 
 	_stage = Node2D.new()
@@ -260,6 +258,12 @@ func _try_move_to(screen_pos: Vector2) -> void:
 	var cx := int(round(local.x / CELL + (w - 1.0) * 0.5))
 	var cy := int(round(local.y / CELL + (h - 1.0) * 0.5))
 	var target := Vector2i(cx, cy)
+	if _at == _exit:
+		return
+	if Game.storybook and _walkable(target):
+		var delta := target - _at
+		if delta.x == 0 or delta.y == 0:
+			target = _at + delta.sign()
 	if target == _at:
 		return
 

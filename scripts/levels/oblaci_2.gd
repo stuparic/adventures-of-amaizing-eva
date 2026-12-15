@@ -40,6 +40,9 @@ func _setup() -> void:
 	friend_kind = "zmaj"
 	biome = "oblaci"
 	task_text = "Gledaj pa ponovi!"
+	if Game.storybook:
+		first_len = 1
+		rounds = 3
 	set_total_steps(rounds)
 	_rng.randomize()
 
@@ -100,6 +103,7 @@ func _play_sequence() -> void:
 		await _flash(idx)
 		await get_tree().create_timer(0.22).timeout
 	busy = false
+	hint(_bells[_seq[_at]])
 
 
 func _flash(index: int) -> void:
@@ -123,6 +127,10 @@ func _on_pick(index: int) -> void:
 		# Greska: zatresi, pa PONOVO odsviraj isti niz. Bez vracanja na
 		# pocetak - petogodisnjak bi to primio kao kaznu i odustao.
 		shake(_bells[index])
+		if Game.storybook:
+			hint(_bells[_seq[_at]])
+			return
+		busy = true
 		_at = 0
 		await get_tree().create_timer(0.5).timeout
 		await _play_sequence()
@@ -132,6 +140,7 @@ func _on_pick(index: int) -> void:
 	Audio.play("star", 0.0, PITCH[index])
 	_at += 1
 	if _at < _seq.size():
+		hint(_bells[_seq[_at]])
 		return
 
 	# Ceo niz pogodjen.

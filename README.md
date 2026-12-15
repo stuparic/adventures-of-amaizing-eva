@@ -13,6 +13,31 @@ Na mapi sveta dodirni **IZGLED** u gornjem levom uglu i izaberi sliku.
   Obe imaju pastelna ostrva, nove likove i dve nove staze na prvom ostrvu.
 - **Klasična** vraća originalne likove, mapu, „Prve korake” i „Kroz šumu”.
 
+Za princezu, jednoroga, vilu i sirenu potrebno je 3, 8, 14 i 22 zvezdice.
+Zvezdice se ne troše. U garderobi se biraju i frizura, boja kose, mašna i trag.
+
+U **SELU** dodirni prijatelja da ga nahraniš, okupaš ili odabereš da prati
+Evu. Tu su i album, jaja sa iznenađenjima i radionica. Bašta i boje leptira
+ostaju sačuvane. Crtež, torta i ogrlica počinju iznova pri sledećoj poseti.
+U pastelnoj verziji zadaci su kraći i Eva zadržava poslednje srce.
+Provera sela se pokreće komandom
+`godot --headless --path . tools/test_village.tscn --fixed-fps 60`.
+
+### Priče u selu
+
+Dodirni prijatelja pa knjigu **Priča**. Isti taster pauzira i nastavlja
+slušanje. Po povratku kod prijatelja igra pamti mesto sve dok je otvorena.
+Dugme **Ispočetka** vraća priču na početak. Kada je zvuk isključen,
+**Uključi zvuk** uključuje zvuk igre i pokreće priču.
+
+Tekstovi su u `stories/<ključ>.md`, a sintetizovan glas u
+`stories/audio/<ključ>.ogg`. Godot ih tokom razvoja čita sa diska.
+Veb verzija preuzima po jednu priču na dodir, pa prvo slušanje traži vezu.
+Posle ručnog izvoza za veb pokreni `python3 tools/package_stories.py build/web`.
+Za proveru trajanja i kontrola pokreni `godot --headless --max-fps 60 tools/test_stories.tscn`.
+
+### Izbor izgleda
+
 Izbor se pamti u `user://outfit.cfg`. Obe verzije dele napredak i najbolje
 rezultate. „Vrt mašnica” i „Dugine stepenice” koriste iste identifikatore
 i isti broj zvezdica kao odgovarajući klasični nivoi.
@@ -258,7 +283,7 @@ Sat starta u `reset_run()` i staje u `stop_timer()` kad spasi macu. `R` restartu
 ### Govor posle spasavanja
 
 Kada Eva spasi prijatelja, muzika se utiša i čuje se kratka pohvala na srpskom.
-U `audio/narration/` su 33 poruke za spasavanje i 10 ohrabrenja tokom igre.
+U `audio/narration/` su 33 poruke za spasavanje, 10 ohrabrenja i pozdrav na mapi.
 Snimci rade bez interneta. Brojevi 34–43 prate redosled iz [scenarija](Scenario-za-snimanje.md).
 Lični snimci imaju prednost. Za opštu pohvalu koja važi za sve nivoe koristi
 `audio/voice_win.wav` (može i `.ogg` ili `.mp3`). Za pojedinačna imena vidi sledeći odeljak.

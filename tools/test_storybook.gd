@@ -1,5 +1,9 @@
 extends Node
 ## Provera oba izgleda bez upisa u napredak i podešavanja igrača.
+const Pet := preload("res://scripts/storybook/pet.gd")
+const Critter := preload("res://scripts/storybook/critter.gd")
+const Animal := preload("res://scripts/animal.gd")
+const Confetti := preload("res://scripts/confetti.gd")
 var failed := false
 
 
@@ -16,6 +20,12 @@ func _ready() -> void:
 	var count := 0
 	for outfit in ["classic", "flower", "bunny"]:
 		Game.outfit = outfit
+		var confetti := Confetti.new()
+		add_child(confetti)
+		confetti.start()
+		for piece in confetti.get_children():
+			check((piece.polygon.size() > 4) == Game.storybook, "Konfete " + outfit)
+		confetti.queue_free()
 		var map := preload("res://scenes/world_map.tscn").instantiate()
 		add_child(map)
 		if Game.storybook:
@@ -50,6 +60,15 @@ func _ready() -> void:
 			var level: Node = load(data.scene).instantiate()
 			add_child(level)
 			await get_tree().physics_frame
+			var body := level.get_node("Friend/Visual/Body")
+			check((body.get_child(0) is Pet) == Game.storybook, data.id + " izgled prijatelja")
+			if Game.storybook:
+				check(data.friend in ["maca", "veverica", "zeka"] or Pet.COATS.has(data.friend), data.id)
+			for child in level.get_children():
+				if child is Animal:
+					var visual := child.get_node("Visual")
+					check((visual.get_child(-1) is Critter) == Game.storybook, data.id + " šetač")
+					check(child.collision_layer != 0 and child.get_child(0) is CollisionShape2D, data.id + " dodir")
 			if level is MinigameBase:
 				check(level.friend_kind == data.friend, data.id + " prijatelj")
 			if level is LevelBase:
