@@ -64,52 +64,25 @@ Pa pritisni **F5** u editoru. Ili direktno iz terminala bez editora:
 
 ## Mapa sveta
 
-Igra pocinje na **mapi sveta** — tacke po klimatskim predelima, spojene
-isprekidanim putevima. Za sad postoji **Zelena livada**; ostalih pet
-(plaza, dzungla, pustinja, snezne planine, vulkan) su prikazani kao
-zatvorene tacke sa oznakom "uskoro".
+Igra ima **33 nivoa na 15 ostrva**. Napredak i najbolji rezultati ostaju
+sačuvani i posle zatvaranja igre.
 
-Nivo se otkljucava kad zavrsis prethodni. Napredak i najbolji rezultat
-(zvezdice + vreme) se cuvaju, pa prezive zatvaranje browsera.
+Cvetna Eva i Zeka Eva prikazuju jedno ostrvo. Dodirni **IGRAJ** za nastavak
+ili izaberi otključani nivo jednim dodirom. Strelice i prevlačenje levo ili
+desno vode brodićem na susedno ostrvo. Na tastaturi rade strelice i Space.
 
-Mapa je **arhipelag** sa **14 nivoa na 6 ostrva**. Na jednom ostrvu je
-vise nivoa — Eva ide **peske** izmedju njih (zemljana staza), a
-**brodicem** kad prelazi na drugo ostrvo (morska brazda).
+- **SVET** prikazuje sva ostrva. Možeš da pogledaš i zaključana ostrva.
+- **PRIJATELJI** prikazuje spasene životinje.
+- **IZGLED** menja Evu i vraća klasičnu mapu.
+- Zupčanik otvara podešavanja zvuka i rezultate.
 
-Bioma ostrva je vizualni identitet nivoa koji su na njemu:
+Posle pobede odaberi **DALJE**, **PONOVO** ili sačekaj šest sekundi za
+povratak. Eva sama ide do novootključanog nivoa.
 
-| Ostrvo | Kako izgleda |
-|---|---|
-| Zelena livada | listopadno drvece, cvetici, jezerce |
-| Peščana plaža | palme sa kokosima, skoljke, laguna |
-| Zelena džungla | gusto visoko drvece u tri sloja, tamno tlo |
-| Vruća pustinja | kaktusi sa cvetovima, dine, stene |
-| Snežne planine | jelke pod snegom, smetovi, zaledjeno jezero |
-| Vatreni vulkan | krater sa lavom, tokovi lave, mrtvo drvo, pepeo |
-
-Ostrva su **velika i dominiraju kadrom** — okean je vezni prostor, ne
-glavni sadrzaj. Izmedju je samo nekoliko malih ostrvaca radi flavora.
-
-Putevi su **morske brazde** — Eva putuje brodicem od ostrva do ostrva.
-Tacka nivoa je **bova u vodi** ispred ostrva (sa odsjajem), da ne
-zaklanja bioma.
-
-Gustina vegetacije prati povrsinu ostrva, pa veliko ostrvo nije prazno.
-Drvece i cvetici izbegavaju jezera.
-
-Art se generise kodom u [scripts/biome_art.gd](scripts/biome_art.gd),
-deterministicki (fiksan seed) — mapa je ista pri svakom pokretanju.
-Nova ostrva se dodaju upisom `biome`, `island` i `island_size` u LEVELS.
-
-**Kretanje po mapi:**
-
-| Akcija | Kako |
-|---|---|
-| Izaberi nivo | strelice, ili klik/dodir na tacku |
-| Udji u nivo | SPACE, ili ponovni klik na izabranu tacku |
-| Zumiraj | dugmad **+** / **−** desno na sredini, skrol misa, pinch |
-| Pomeri mapu | prevuci misem ili prstom |
-| Vrati kameru | dugme **Eva** desno na sredini |
+Klasična mapa podržava slobodno prevlačenje, zumiranje prstima, točkić
+miša i dugmad za zum. Posle promene pejzaža obnovi umanjene prikaze
+komandom `godot --audio-driver Dummy tools/map_overview.tscn` uz grafički
+prikaz, pa pokreni `godot --headless --import`.
 
 ### Kako da dodas nov nivo
 

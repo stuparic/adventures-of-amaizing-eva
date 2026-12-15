@@ -48,6 +48,21 @@ func _ready() -> void:
 		Game.Style.button(btn_again, Color("ca508c"))
 		dim.color = Color("51355f96")
 	_build_icons()
+	btn_map.pressed.connect(func() -> void:
+		Audio.play("star")
+		map_requested.emit()
+	)
+	btn_again.pressed.connect(func() -> void:
+		Audio.play("jump")
+		replay_requested.emit()
+	)
+
+	_fit_panel()
+	# Vezi samo jednom: show_result se moze pozvati ponovo (restart nivoa),
+	# a dupla veza je ispisivala gresku u konzoli na svaki frejm.
+	if not get_viewport().size_changed.is_connected(_fit_panel):
+		get_viewport().size_changed.connect(_fit_panel)
+
 
 
 ## Ukljuci/iskljuci hvatanje misa za CEO ekran, rekurzivno.
@@ -70,20 +85,6 @@ func _apply_filter(n: Node, on: bool) -> void:
 				ct.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_apply_filter(c, on)
 
-	btn_map.pressed.connect(func() -> void:
-		Audio.play("star")
-		map_requested.emit()
-	)
-	btn_again.pressed.connect(func() -> void:
-		Audio.play("jump")
-		replay_requested.emit()
-	)
-
-	_fit_panel()
-	# Vezi samo jednom: show_result se moze pozvati ponovo (restart nivoa),
-	# a dupla veza je ispisivala gresku u konzoli na svaki frejm.
-	if not get_viewport().size_changed.is_connected(_fit_panel):
-		get_viewport().size_changed.connect(_fit_panel)
 
 
 ## Uklopi panel u sirinu ekrana (telefon u portretu je uzak).
@@ -109,6 +110,13 @@ func show_result(stars: int, total: int, time_text: String) -> void:
 	title.text = "BRAVO EVA!"
 	subtitle.text = "Spasila si %s" % Game.rescued_friend
 	hint.text = "M = mapa   ·   R = ponovo"
+	if Game.storybook:
+		btn_map.text = "DALJE"
+		hint.text = "Vraćamo se na ostrvo…"
+		# Dovoljno vremena za nagradu i izbor ponovnog igranja.
+		var back := create_tween()
+		back.tween_interval(6.0)
+		back.tween_callback(map_requested.emit)
 
 	stars_value.text = "0"
 	time_value.text = time_text

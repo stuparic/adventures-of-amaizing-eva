@@ -18,6 +18,20 @@ func _ready() -> void:
 		Game.outfit = outfit
 		var map := preload("res://scenes/world_map.tscn").instantiate()
 		add_child(map)
+		if Game.storybook:
+			check(map.navigator != null and map._overview == null, "Jedno ostrvo")
+			for i in Game.island_count():
+				map.navigator.visit(i, false)
+				check(map.navigator.island == i and Game.island_of(map._selected) == Game.island_data(i), "Izbor ostrva")
+		else:
+			map._zoom = map.ZOOM_MIN
+			map._update_overview()
+			check(not map.scenery.visible and map._overview.visible, "Udaljena mapa")
+			check(map._dots[0].is_visible_in_tree(), "Izbor nivoa na udaljenoj mapi")
+			check(not map._sea_tweens[0].is_running(), "Zaustavljanje talasa")
+			map._zoom = 1.0
+			map._update_overview()
+			check(map.scenery.visible and map._sea_tweens[0].is_running(), "Povratak na detaljnu mapu")
 		map.get_node("UI/Izgled").pressed.emit()
 		check(map._wardrobe.visible, "Izbor izgleda")
 		map.queue_free()

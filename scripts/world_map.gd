@@ -70,6 +70,12 @@ const StarIcon := preload("res://scenes/hud_star.tscn")
 const ScoreMenu := preload("res://scripts/score_menu.gd")
 
 ## Granice zuma. MANJI broj = vidi se VISE mape.
+# Širi od granica kamere da na širokim ekranima ne odsečemo talase.
+const OVERVIEW_START := Vector2(-2400, -1920)
+const OVERVIEW_END := Vector2(8000, 5440)
+var _overview: Sprite2D
+var _sea_tweens: Array[Tween] = []
+
 const ZOOM_MIN := 0.16
 const ZOOM_MAX := 1.6
 const ZOOM_STEP := 0.12
@@ -96,6 +102,8 @@ var _boat: Node2D
 var _is_web := OS.has_feature("web")
 var _menu: CanvasLayer
 var _wardrobe: CanvasLayer
+var navigator: Node
+var rendering_overview := false
 const Wardrobe := preload("res://scripts/storybook/wardrobe.gd")
 
 
@@ -123,7 +131,19 @@ func _ready() -> void:
 		$Ocean.color = Color("88dce9")
 		$UI/Header.add_theme_color_override("font_color", Color("c14c88"))
 	_selected = _first_playable()
+	if Game.storybook and not rendering_overview:
+		if Game.returning_from_level and Game.level_exists(Game.current_level):
+			_selected = Game.current_level
+		Game.returning_from_level = false
+		_build_boat()
+		_build_menu()
+		navigator = preload("res://scripts/storybook/navigator.gd").new()
+		add_child(navigator)
+		return
+	Game.returning_from_level = false
+	Game.new_unlock = -1
 	_build_scenery()
+	_build_overview()
 	_build_map()
 	_build_boat()
 	camera.position = _dots[_selected].position - Vector2(0, 40)
@@ -162,6 +182,10 @@ func _build_menu() -> void:
 	var ui := get_node_or_null("UI")
 	if ui == null:
 		return
+	_wardrobe = Wardrobe.new()
+	add_child(_wardrobe)
+	if Game.storybook:
+		return
 	var b := Button.new()
 	b.text = "REZULTATI"
 	# focus_mode NONE: fokusirano dugme bi reagovalo na SPACE, a SPACE
@@ -182,10 +206,6 @@ func _build_menu() -> void:
 	hv.bg_color = Color(0.52, 0.76, 0.48)
 	b.add_theme_stylebox_override("hover", hv)
 	ui.add_child(b)
-	if Game.storybook:
-		Game.Style.button(b, Color("8061b4"))
-	_wardrobe = Wardrobe.new()
-	add_child(_wardrobe)
 	var wardrobe_button := Button.new()
 	wardrobe_button.name = "Izgled"
 	wardrobe_button.text = "IZGLED"
@@ -249,6 +269,37 @@ func _fit_zoom() -> void:
 	camera.zoom = Vector2(_zoom, _zoom)
 
 
+## Pri velikom udaljenju hiljade sitnih poligona mogu da uspore i zvuk
+## u web verziji. Putevi, dugmad i likovi ostaju zasebni i interaktivni.
+func _build_overview() -> void:
+	var path := "res://scenes/overview_%s.webp" % ("flower" if Game.storybook else "classic")
+	if not ResourceLoader.exists(path):
+		return
+	_overview = Sprite2D.new()
+	_overview.texture = load(path)
+	_overview.centered = false
+	_overview.position = OVERVIEW_START
+	_overview.scale = (OVERVIEW_END - OVERVIEW_START) / _overview.texture.get_size()
+	_overview.z_index = Z_LAND
+	_overview.hide()
+	add_child(_overview)
+
+
+func _update_overview() -> void:
+	if not _overview:
+		return
+	var distant := _zoom < (0.52 if _overview.visible else 0.46)
+	if distant == _overview.visible:
+		return
+	_overview.visible = distant
+	scenery.visible = not distant
+	for tween in _sea_tweens:
+		if distant:
+			tween.pause()
+		else:
+			tween.play()
+
+
 ## --- PEJZAZ: jezera, reka, drvece, kamenje ---
 
 func _build_scenery() -> void:
@@ -270,17 +321,9 @@ func _build_scenery() -> void:
 	for i in Game.island_count():
 		var isl := Game.island_data(i)
 		if Game.storybook:
-			var island := Game.Style.Landscape.new()
-			island.mode = "island"
-			island.variant = i
-			island.castle = isl.biome in ["livada", "bajka", "slatkisi"]
+			var island := story_island(i, rng)
 			island.position = isl.pos
-			island.extent = isl.size
-			island.tint = BiomeArt.PALETTES.get(isl.biome, BiomeArt.PALETTES.livada).ground.lerp(Color("fff3ee"), 0.38)
 			land.add_child(island)
-			if not island.castle:
-				BiomeArt.draw_decor(island, isl.biome, Vector2.ZERO, isl.size * 0.8,
-					BiomeArt.PALETTES[isl.biome], rng, 0.85)
 			continue
 		BiomeArt.draw_island(land, String(isl["biome"]),
 			isl["pos"], isl["size"], 1000 + i * 137)
@@ -289,6 +332,20 @@ func _build_scenery() -> void:
 	# Mnogo bezimenih ostrvaca - okean treba da bude PUN, ne prazan.
 	# Bioma svakog prati najblize veliko ostrvo, pa se svet oseca povezano.
 	_scatter_islets(rng, land)
+
+
+func story_island(i: int, rng: RandomNumberGenerator) -> Node2D:
+	var isl := Game.island_data(i)
+	var island := Game.Style.Landscape.new()
+	island.mode = "island"
+	island.variant = i
+	island.castle = isl.biome in ["livada", "bajka", "slatkisi"]
+	island.extent = isl.size
+	island.tint = BiomeArt.PALETTES.get(isl.biome, BiomeArt.PALETTES.livada).ground.lerp(Color("fff3ee"), 0.38)
+	if not island.castle:
+		BiomeArt.draw_decor(island, isl.biome, Vector2.ZERO, isl.size * 0.8,
+			BiomeArt.PALETTES[isl.biome], rng, 0.85)
+	return island
 
 
 ## Brodic pod Evom - na mapi putuje morem od ostrva do ostrva.
@@ -352,8 +409,7 @@ func _add_ocean_waves(rng: RandomNumberGenerator) -> void:
 	var zones := Node2D.new()
 	# z_index MORA da bude > 0: cvor "Ocean" iz world_map.tscn je brat
 	# Scenery-ja sa z_index 0, pa je negativna vrednost gurala more ispod
-	# njega i dodaci se nisu videli uopste (video na snimku arhipelaga).
-	# Ostrva se crtaju posle, u istom Scenery, pa ostaju iznad.
+	# njega.
 	zones.visible = not Game.storybook
 	zones.z_index = Z_WATER_ZONES
 	scenery.add_child(zones)
@@ -417,6 +473,7 @@ func _add_ocean_waves(rng: RandomNumberGenerator) -> void:
 		tw.tween_property(holder, "position:y", p.y, dur) \
 			.set_trans(Tween.TRANS_SINE)
 		tw.set_loops()
+		_sea_tweens.append(tw)
 
 	# --- Jata riba ---
 	for school in 26:
@@ -445,6 +502,7 @@ func _add_ocean_waves(rng: RandomNumberGenerator) -> void:
 			.set_trans(Tween.TRANS_SINE)
 		ft.tween_property(group, "position:x", cx, dt).set_trans(Tween.TRANS_SINE)
 		ft.set_loops()
+		_sea_tweens.append(ft)
 
 	# --- Jedrilice: svet je naseljen ---
 	for i in 14:
@@ -473,6 +531,7 @@ func _add_ocean_waves(rng: RandomNumberGenerator) -> void:
 		bt.tween_property(boat, "rotation", -0.075, rng.randf_range(1.8, 2.8)) \
 			.set_trans(Tween.TRANS_SINE)
 		bt.set_loops()
+		_sea_tweens.append(bt)
 
 func _build_map() -> void:
 	var roads := Node2D.new()
@@ -765,6 +824,10 @@ func _add_dot(index: int) -> void:
 		soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		dot.add_child(soon)
 
+	if Game.storybook:
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return
+
 	var btn := Button.new()
 	btn.flat = true
 	btn.size = Vector2(DOT_R * 2 + 18, DOT_R * 2 + 18)
@@ -906,6 +969,8 @@ func _poly_pts(parent: Node, col: Color, points: PackedVector2Array) -> void:
 ## --- Izbor nivoa i zum ---
 
 func _process(delta: float) -> void:
+	if navigator != null:
+		return
 	_t += delta
 
 	if _is_web and not _wardrobe.visible:
@@ -913,7 +978,8 @@ func _process(delta: float) -> void:
 
 	# Glatko zumiranje. Posle promene zuma se granice menjaju (pri odzumu
 	# se vidi vise sveta), pa kamera moze da ispadne van - zato clamp.
-	_zoom = lerpf(_zoom, _target_zoom, delta * 8.0)
+	_zoom = lerpf(_zoom, _target_zoom, minf(delta * 8.0, 1.0))
+	_update_overview()
 	camera.zoom = Vector2(_zoom, _zoom)
 	_clamp_camera()
 
@@ -940,6 +1006,8 @@ func _process(delta: float) -> void:
 ## Zum ide u _input, NE u _unhandled_input: Button nodovi na tackama
 ## presrecu skrol i dodir pre nego sto stigne do _unhandled_input.
 func _input(event: InputEvent) -> void:
+	if navigator != null:
+		return
 	# Dok je meni otvoren mapa ne reaguje - inace SPACE ulazi u nivo
 	# iza menija, a prevlacenje pomera mapu ispod panela.
 	if _entering or (_wardrobe != null and _wardrobe.visible) or (_menu != null and _menu.is_shown()):
@@ -1032,6 +1100,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if navigator != null:
+		return
 	# Dok je meni otvoren mapa ne reaguje - inace SPACE ulazi u nivo
 	# iza menija, a prevlacenje pomera mapu ispod panela.
 	if _entering or (_wardrobe != null and _wardrobe.visible) or (_menu != null and _menu.is_shown()):

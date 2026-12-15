@@ -257,6 +257,7 @@ var rescued_friend := "prijatelja"
 ## Da li se vracamo iz nivoa na mapu. Mapa tada oznaci TAJ nivo,
 ## a ne prvi neodigrani.
 var returning_from_level := false
+var new_unlock := -1
 
 
 func level_count() -> int:
@@ -351,6 +352,8 @@ func mark_completed(index: int, stars: int, seconds: float) -> void:
 	if not d.has("id"):
 		return
 	var id: String = d["id"]
+	if storybook and not completed.has(id) and level_exists(index + 1):
+		new_unlock = index + 1
 	completed[id] = true
 
 	var prev: Dictionary = best.get(id, {})
@@ -529,6 +532,8 @@ func load_progress() -> void:
 
 ## Za testiranje: obrisi napredak.
 func reset_progress() -> void:
+	new_unlock = -1
+	returning_from_level = false
 	completed.clear()
 	best.clear()
 	save_progress()

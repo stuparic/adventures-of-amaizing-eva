@@ -113,6 +113,8 @@ func _process(delta: float) -> void:
 
 ## Desktop: Godotove notifikacije o fokusu i minimizovanju.
 func _notification(what: int) -> void:
+	if not is_inside_tree():
+		return
 	match what:
 		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 			pause_game()
