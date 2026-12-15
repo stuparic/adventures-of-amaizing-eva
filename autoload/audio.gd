@@ -33,10 +33,9 @@ const MUSIC_DUCK_DB := -24.0   # jos tise dok traje fanfara
 
 ## --- SNIMLJENI GLAS (opciono) ---
 ## Ako postoji fajl audio/voice_win.wav (ili .ogg / .mp3), pusta se na
-## pobednickom ekranu umesto sintetickе fanfare.
+## spasavanju umesto ugrađenog glasa.
 ##
-## Kako da snimis - vidi README, sekciju "Snimljeni glas".
-## Fajl NE mora da postoji: ako ga nema, igra normalno radi sa fanfarom.
+## Kako da snimis - vidi README, sekciju "Govor posle spasavanja".
 const VOICE_WIN_PATHS: Array[String] = [
 	"res://audio/voice_win.wav",
 	"res://audio/voice_win.ogg",
@@ -79,11 +78,11 @@ var _blend := 1.0:
 	set(value):
 		_blend = value
 		_mix()
-var _voice_win: AudioStreamPlayer
-var _has_voice_win := false
 ## Glas po prijatelju: vrsta -> AudioStream. Ucitava se lenjo, na prvi
 ## poziv, da start igre ne ceka 33 fajla.
 var _friend_voices: Dictionary = {}
+var _next_encouragement_ms := 0
+var _last_encouragement := 0
 var _voice_friend: AudioStreamPlayer
 var _muted := false
 var _duck_tween: Tween = null
@@ -171,44 +170,8 @@ func _ready() -> void:
 	_previous = _music_player()
 	_music_win = _music_player()
 	_music_win.volume_db = MUSIC_DB + 4.0
-	_load_voice_win()
 	_setup_friend_voice()
 	_load_mode()
-
-
-## Trazi snimljeni glas. Ako ga nema, igra radi normalno sa fanfarom.
-func _load_voice_win() -> void:
-	# Snimljeni glas ide na Sfx: to je poruka detetu, ne pozadinska
-	# muzika - treba da se cuje i kad je muzika iskljucena.
-	_voice_win = AudioStreamPlayer.new()
-	_voice_win.bus = BUS_SFX
-	_voice_win.volume_db = VOICE_DB
-	_apply_web_playback(_voice_win)
-	add_child(_voice_win)
-
-	for path in VOICE_WIN_PATHS:
-		# ResourceLoader.exists() a ne load() - load() na fajl koji ne
-		# postoji ispisuje gresku u konzolu.
-		if not ResourceLoader.exists(path):
-			continue
-		var stream: AudioStream = load(path)
-		if stream == null:
-			continue
-		# Snimljeni glas ne sme da se vrti u petlji.
-		if stream is AudioStreamWAV:
-			(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_DISABLED
-		elif stream is AudioStreamOggVorbis:
-			(stream as AudioStreamOggVorbis).loop = false
-		elif stream is AudioStreamMP3:
-			(stream as AudioStreamMP3).loop = false
-		_voice_win.stream = stream
-		_has_voice_win = true
-		print("Audio: snimljeni glas ucitan (%s, %.1fs)" % [path, stream.get_length()])
-		return
-
-
-func has_voice_win() -> bool:
-	return _has_voice_win
 
 
 ## --- GLAS PO PRIJATELJU ---
@@ -223,64 +186,90 @@ func _setup_friend_voice() -> void:
 	add_child(_voice_friend)
 
 
-## Ucitaj snimak za jednog prijatelja. Vraca null ako ga nema.
-##
-## Lenjo: prvi poziv trazi fajl, ostali citaju iz kesa. Kesira se i
-## NEUSPEH (kao null), da se fajl ne trazi 33 puta po nivou.
-func _load_friend_voice(kind: String) -> AudioStream:
+## Lični snimci imaju prednost nad ugrađenim naratorom.
+func _load_private_voice(kind: String) -> AudioStream:
 	if _friend_voices.has(kind):
 		return _friend_voices[kind]
+	# Privatni glas ostaje izvan projekta i ne ulazi u izvoz igre.
+	var local_path := "user://voice/%s.ogg" % kind
+	if FileAccess.file_exists(local_path):
+		var local_voice := AudioStreamOggVorbis.load_from_file(local_path)
+		if local_voice != null:
+			local_voice.loop = false
+			_friend_voices[kind] = local_voice
+			return local_voice
+	return null
 
-	var found: AudioStream = null
-	for ext in VOICE_EXTS:
-		var path := VOICE_DIR + kind + ext
-		# ResourceLoader.exists() a ne load() - load() na fajl koji ne
-		# postoji ispisuje gresku u konzolu.
+
+func _load_friend_voice(kind: String, rescue := true) -> AudioStream:
+	var voice := _load_private_voice(kind)
+	if voice:
+		return voice
+	var paths: Array[String] = []
+	for key in ([kind, VOICE_FALLBACK] if rescue else [kind]):
+		for ext in VOICE_EXTS:
+			paths.append(VOICE_DIR + key + ext)
+	if rescue:
+		paths.append_array(VOICE_WIN_PATHS)
+	paths.append("res://audio/narration/%s.ogg" % kind)
+	for path in paths:
 		if not ResourceLoader.exists(path):
 			continue
-		var stream: AudioStream = load(path)
+		var stream := load(path) as AudioStream
 		if stream == null:
 			continue
-		# Glas ne sme da se vrti u petlji.
 		if stream is AudioStreamWAV:
-			(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_DISABLED
-		elif stream is AudioStreamOggVorbis:
-			(stream as AudioStreamOggVorbis).loop = false
-		elif stream is AudioStreamMP3:
-			(stream as AudioStreamMP3).loop = false
-		found = stream
-		break
-
-	_friend_voices[kind] = found
-	return found
+			stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+		elif stream is AudioStreamOggVorbis or stream is AudioStreamMP3:
+			stream.set("loop", false)
+		_friend_voices[kind] = stream
+		return stream
+	_friend_voices[kind] = null
+	return null
 
 
-## Ima li snimak za ovog prijatelja (ili opstu rezervu)?
-func has_friend_voice(kind: String) -> bool:
-	if _load_friend_voice(kind) != null:
-		return true
-	return _load_friend_voice(VOICE_FALLBACK) != null
-
-
-## Pusti "Bravo Eva! Oslobodila si <prijatelja>!".
-##
-## Ako za tu vrstu nema snimka, pusta opstu recenicu. Ako ni nje nema,
-## vraca false i nivo pusta obicnu fanfaru.
-func play_friend_voice(kind: String) -> bool:
+func celebrate_rescue(kind: String) -> void:
 	if _muted:
-		return false
-
+		return
 	var stream := _load_friend_voice(kind)
 	if stream == null:
-		stream = _load_friend_voice(VOICE_FALLBACK)
-	if stream == null:
-		return false
+		play_win_music()
+		return
+	_play_speech(stream)
 
+
+## Brojevi odgovaraju scenariju. Spasavanje uvek ima prednost.
+func encourage(number: int) -> void:
+	var now := Time.get_ticks_msec()
+	if _muted or speaking() or now < _next_encouragement_ms or Game.elapsed_seconds() < 4.0:
+		return
+	if number == _last_encouragement and now < _next_encouragement_ms + 30000:
+		return
+	var stream := _load_friend_voice("encourage_%d" % number, false)
+	if stream:
+		_last_encouragement = number
+		_next_encouragement_ms = now + 18000
+		_play_speech(stream)
+
+
+func _play_speech(stream: AudioStream) -> void:
+	_music_win.stop()
 	_voice_friend.stream = stream
 	_voice_friend.play()
-	# Utisaj muziku dok govori, pa je vrati.
 	duck_music(stream.get_length(), MUSIC_DUCK_VOICE_DB)
-	return true
+
+
+func speaking() -> bool:
+	return _voice_friend.playing
+
+
+func stop_speech() -> void:
+	if not speaking():
+		return
+	_voice_friend.stop()
+	if _duck_tween:
+		_duck_tween.kill()
+	_gain_db = MUSIC_DB
 
 
 ## Pusti zvucni efekat. `name` je kljuc iz SFX_DB (bez "sfx_" prefiksa).
@@ -422,22 +411,6 @@ func play_win_music() -> void:
 	_music_win.play()
 
 
-## Pusti snimljeni glas i utisaj muziku dok govori.
-## Vraca true ako glas postoji i pusten je.
-func play_voice_win() -> bool:
-	if _muted or not _has_voice_win:
-		return false
-
-	var dur := _voice_win.stream.get_length()
-	_voice_win.play()
-
-	# Utisaj muziku dok govori, pa je vrati. Ide kroz duck_music da bi
-	# prekinuo eventualni prethodni duck (npr. od fanfare).
-	duck_music(dur, MUSIC_DUCK_VOICE_DB)
-
-	return true
-
-
 ## --- MUTE: jedno dugme, gasi SVE ---
 
 const MODE_PATH := "user://audio.json"
@@ -459,6 +432,7 @@ func set_muted(value: bool) -> void:
 	if value:
 		# Zaustavi muziku, ne samo utisaj - inace tece nemo i posle
 		# vracanja zvuka ulazi na sredini petlje.
+		stop_speech()
 		stop_music()
 	else:
 		# Vrati muziku odmah: dete ne treba da ceka sledeci nivo da bi

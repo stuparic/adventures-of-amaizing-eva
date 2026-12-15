@@ -65,12 +65,7 @@ func _on_body(body: Node) -> void:
 	_rescued = true
 	set_deferred("monitoring", false)
 
-	Audio.play("meow", 0.0)
-
-	# Ako postoji snimljeni glas, on ide na winning screenu - fanfara bi ga
-	# zagusila. Bez glasa: fanfara + pobednicka tema kao i pre.
-	if not Audio.has_voice_win():
-		Audio.play_win_music()
+	Audio.celebrate_rescue("maca")
 
 	var tw := create_tween()
 	tw.tween_property(cage, "modulate:a", 0.0, 0.4)

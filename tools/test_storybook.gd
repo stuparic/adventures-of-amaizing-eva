@@ -50,7 +50,10 @@ func _ready() -> void:
 			var level: Node = load(data.scene).instantiate()
 			add_child(level)
 			await get_tree().physics_frame
+			if level is MinigameBase:
+				check(level.friend_kind == data.friend, data.id + " prijatelj")
 			if level is LevelBase:
+				check(level._friend_kind == data.friend, data.id + " prijatelj")
 				var doll := level.get_node("Eva/Visual").get_child(-1)
 				check((doll is Game.Style.Doll) == Game.storybook, data.id)
 				if data.id in ["livada_1", "livada_3"]:

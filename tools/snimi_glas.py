@@ -8,7 +8,7 @@ Skripta ti ispisuje recenicu po recenicu, ti pritisnes ENTER i govoris.
 Posle svake mozes da poslusas i ponovis ako nisi zadovoljan.
 
 Snimci idu u audio/voice/ i NE commituju se u repo (licni su, kao
-voice_win.wav). Igra radi i bez njih - ako fajla nema, pusta se fanfara.
+voice_win.wav). Igra radi i bez njih - ako fajla nema, pusta se ugrađeni glas.
 
 Zavisnosti: samo macOS alati (`sox` ili `ffmpeg` za snimanje, `afplay` za
 reprodukciju). Ako nemas `sox`, instaliraj: brew install sox

@@ -21,10 +21,12 @@ var _win_screen: CanvasLayer
 var _friend: Area2D
 var _done := false
 var _steps_done := 0
+var _idle_seconds := 0.0
 var _steps_total := 1
 
 
 func _ready() -> void:
+	Audio.stop_speech()
 	_setup()
 	if Game.storybook:
 		Game.Style.sky(self, true)
@@ -47,6 +49,12 @@ func _setup() -> void:
 ## Nivo zove ovo kad dete uradi jedan korak (npr. spoji dve tacke).
 func step_done() -> void:
 	_steps_done += 1
+	_idle_seconds = 0.0
+	if _steps_done < _steps_total:
+		if _steps_done == _steps_total - 1:
+			Audio.encourage(42)
+		elif _steps_done == 2:
+			Audio.encourage(43)
 	Game.stars_collected = _steps_done
 	Game.stars_changed.emit(_steps_done)
 	Audio.play("star")
@@ -58,11 +66,7 @@ func win() -> void:
 		return
 	_done = true
 
-	Audio.play("meow", 0.0)
-	# Glas imenuje TOG prijatelja - isto kao u platformerima.
-	if not Audio.play_friend_voice(friend_kind):
-		if not Audio.has_voice_win():
-			Audio.play_win_music()
+	Audio.celebrate_rescue(friend_kind)
 
 	Game.rescued_friend = _friend.friend_name() if _friend else "prijatelja"
 	Game.stop_timer()
@@ -74,6 +78,8 @@ func win() -> void:
 
 	# Cela igra predjena? Ide zavrsni video umesto obicnog win ekrana.
 	if Game.all_completed():
+		while Audio.speaking():
+			await get_tree().process_frame
 		Audio.stop_music()
 		get_tree().change_scene_to_file("res://scenes/finale.tscn")
 		return
@@ -214,7 +220,12 @@ func _wire_ui() -> void:
 	_win_screen.replay_requested.connect(_restart)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if not _done:
+		_idle_seconds += delta
+		if _idle_seconds >= 22.0:
+			_idle_seconds = 0.0
+			Audio.encourage(40 if _steps_done == 0 else 34)
 	if Input.is_action_just_pressed("restart"):
 		_restart()
 	if Input.is_action_just_pressed("world_map"):

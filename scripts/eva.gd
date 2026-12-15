@@ -4,6 +4,7 @@ extends CharacterBody2D
 
 signal died
 signal respawned
+signal jump_landed
 
 @onready var body_visual: Node2D = $Visual
 @onready var stomp_area: Area2D = $StompArea
@@ -30,6 +31,7 @@ var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
 var _invuln_timer := 0.0
 var _was_on_floor := false
+var _jump_started := false
 var _is_dead := false
 var _facing := 1
 
@@ -242,6 +244,7 @@ func _handle_jump() -> void:
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
 		_squash(0.7, 1.3)
+		_jump_started = true
 		_sfx("jump")
 		return
 
@@ -260,6 +263,9 @@ func _animate(delta: float) -> void:
 	if is_on_floor() and not _was_on_floor:
 		_squash(1.3, 0.7)
 		_sfx("land")
+		if _jump_started:
+			_jump_started = false
+			jump_landed.emit()
 
 	body_visual.scale.x = move_toward(body_visual.scale.x, float(_facing), delta * 6.0)
 	body_visual.scale.y = move_toward(body_visual.scale.y, 1.0, delta * 6.0)
@@ -373,6 +379,7 @@ func _die() -> void:
 
 
 func revive_at(pos: Vector2) -> void:
+	_jump_started = false
 	_is_dead = false
 	velocity = Vector2.ZERO
 	_jump_buffer_timer = 0.0

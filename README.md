@@ -255,16 +255,19 @@ vremenom (`2:35`). Brojač se animirano namotava, konfeti padaju.
 
 Sat starta u `reset_run()` i staje u `stop_timer()` kad spasi macu. `R` restartuje.
 
-### Snimljeni glas na pobednickom ekranu
+### Govor posle spasavanja
 
-Igra sama trazi fajl `audio/voice_win.wav` (radi i `.ogg` / `.mp3`). Ako postoji,
-pusta se na pobednickom ekranu i muzika se utisa dok govori. Ako ga nema,
-sve radi kao i pre (sinteticka fanfara) — **fajl nije obavezan**.
+Kada Eva spasi prijatelja, muzika se utiša i čuje se kratka pohvala na srpskom.
+U `audio/narration/` su 33 poruke za spasavanje i 10 ohrabrenja tokom igre.
+Snimci rade bez interneta. Brojevi 34–43 prate redosled iz [scenarija](Scenario-za-snimanje.md).
+Lični snimci imaju prednost. Za opštu pohvalu koja važi za sve nivoe koristi
+`audio/voice_win.wav` (može i `.ogg` ili `.mp3`). Za pojedinačna imena vidi sledeći odeljak.
+Lični snimci se ne čuvaju u Gitu, ali ulaze u lokalni izvoz igre ako su u projektu.
 
 **Najlaksi nacin (Voice Memos):**
 
 1. Otvori **Voice Memos** (u Launchpadu), pritisni crveni krug, izgovori npr.
-   *"Bravo Eva! Spasila si macu Čarlija!"*, pa stop.
+   *"Bravo, Eva! Spasila si još jednog prijatelja!"*, pa stop.
 2. Desni klik na snimak → **Share** → **Save to Files** → sacuvaj na Desktop.
 3. Konvertuj i ubaci u igru:
 
@@ -281,16 +284,13 @@ ffmpeg -i ~/Desktop/snimak.m4a -ac 1 -ar 44100 -c:a pcm_s16le audio/voice_win.wa
 ffmpeg -f avfoundation -i ":default" -t 4 -ac 1 -ar 44100 -c:a pcm_s16le audio/voice_win.wav
 ```
 
-Posle toga pokreni igru — u konzoli treba da vidis
-`Audio: snimljeni glas ucitan (res://audio/voice_win.wav, 2.4s)`.
-
 **Saveti:**
 
 - Drzi snimak **do ~4 sekunde**. Duze i dete izgubi paznju.
 - Snimaj u tihoj sobi, 20-30 cm od mikrofona.
 - Ako je preglasan/pretih, promeni `VOICE_DB` u [autoload/audio.gd](autoload/audio.gd)
   (sada `-1.0`; manji broj = tise).
-- Da se vrati fanfara: samo obrisi `audio/voice_win.wav` (i `.import` fajl).
+- Da se vrati ugrađeni glas: samo obrisi `audio/voice_win.wav` (i `.import` fajl).
 - Eva moze i sama da snimi sebe — to je cesto zabavnije od tvog glasa.
 
 ### Glas po prijatelju: "Bravo Eva! Oslobodila si macu Carlija!"
@@ -312,12 +312,18 @@ opsta rezerva).
 Snimci idu u `audio/voice/<vrsta>.wav`, npr. `audio/voice/maca.wav`.
 **Nisu obavezni** i ne commituju se u repo (licni su, kao `voice_win.wav`).
 
-Kako se bira sta se pusta, po redu:
+Za privatno slušanje stavi OGG datoteke u Godotov korisnički folder
+`user://voice/<vrsta>.ogg`. Ovi snimci imaju najveći prioritet i ostaju
+izvan projekta i veb izdanja. Za povratak na ugrađeni glas premesti ih
+iz tog foldera i ponovo pokreni igru.
+
+Ako nema privatnog snimka, redosled je sledeći:
 
 1. `audio/voice/<vrsta>.wav` — snimak za tog prijatelja
 2. `audio/voice/_opste.wav` — opsta recenica ("...novog drugara!")
 3. `audio/voice_win.wav` — stari jedan glas
-4. sinteticka fanfara — ako nema nijednog snimka
+4. `audio/narration/<vrsta>.ogg` — ugrađena pohvala
+5. fanfara ako nijedan snimak nije dostupan
 
 **Preporuka:** instaliraj `sox` (`brew install sox`) pre snimanja. Alat radi
 i sa `ffmpeg`, ali `sox` ume da skine tisinu s pocetka i kraja, pa glas ne
@@ -325,11 +331,6 @@ i sa `ffmpeg`, ali `sox` ume da skine tisinu s pocetka i kraja, pa glas ne
 
 Prvi put ce macOS pitati za dozvolu za mikrofon
 (System Settings → Privacy & Security → Microphone).
-
-**Zasto ne sinteticki glas:** probali smo macOS `say` sa hrvatskim glasom
-(Lana) — jedini koji cita nasa imena. Zvuci robotski i bez emocije, a
-"bravo!" koje zvuci nezainteresovano je gore od nikakvog. Tvoj glas dete
-prepoznaje i to je poenta.
 
 ### Detalji na assetima
 

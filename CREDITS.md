@@ -40,7 +40,8 @@ bez eksternih biblioteka i bez preuzetih uzoraka. Nema licencnih obaveza.
 Nema ni jedne slike u projektu. Sve — Eva, Budžumbora, životinje,
 platforme, ostrva, mapa sveta — nacrtano je kao `Polygon2D` u kodu.
 
-## Snimljeni glas
+## Govor u igri
 
-`audio/voice_win.wav` (ako postoji) je lični snimak i **nije** u repozitorijumu
-(vidi `.gitignore`).
+Evinu avanturu prati glas njenog tate. U igri su 33 snimljene poruke za
+spasavanje prijatelja i 10 ohrabrenja. Originalni neobrađeni snimak i
+odbačeni pokušaji nisu deo igre.

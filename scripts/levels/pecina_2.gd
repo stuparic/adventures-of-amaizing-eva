@@ -27,7 +27,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _setup() -> void:
-	friend_kind = "slepimis"
+	friend_kind = "krtica"
 	biome = "pecina"
 	task_text = "Koji je različit?"
 	set_total_steps(rounds)

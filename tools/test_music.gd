@@ -33,8 +33,23 @@ func _ready() -> void:
 	check(is_equal_approx(Audio._music.volume_db, Audio.MUSIC_DB), "Vraćanje jačine")
 	Audio.play_win_music()
 	check(not Audio._music_win.stream.loop and Audio._music_win.playing, "Pobeda")
+	for data in Game.LEVELS:
+		var voice := Audio._load_friend_voice(data.friend)
+		check(voice != null and voice.get_length() > 0, data.friend)
+	for i in range(34, 44):
+		var key := "encourage_%d" % i
+		var voice := Audio._load_friend_voice(key, false)
+		check(voice != null and voice.get_length() > 0, key)
+	Audio.celebrate_rescue("maca")
+	check(Audio.speaking() and not Audio._music_win.playing, "Govor bez fanfare")
+	await get_tree().create_timer(0.4).timeout
+	check(Audio._gain_db <= Audio.MUSIC_DUCK_VOICE_DB + 0.1, "Muzika tokom govora")
+	Audio.stop_speech()
+	check(not Audio.speaking() and Audio._gain_db == Audio.MUSIC_DB, "Prekid govora")
 	Audio.stop_music()
 	Audio._muted = true
+	Audio.celebrate_rescue("zeka")
+	check(not Audio.speaking(), "Govor dok je zvuk isključen")
 	Audio.play_biome_music("bajka")
 	check(not Audio._music.playing, "Tišina")
 	Audio._muted = false

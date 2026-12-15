@@ -143,13 +143,6 @@ func show_result(stars: int, total: int, time_text: String) -> void:
 
 	tw.tween_callback(_pulse.bind(stars_value))
 
-	# Snimljeni glas ako postoji, inace kratak nagradni zvuk.
-	tw.tween_callback(func() -> void:
-		if not Audio.play_voice_win():
-			Audio.play("heart")
-	)
-
-
 ## Ikonice u statistici: zvezdica (poligon) i sat (nacrtan poligonima).
 func _build_icons() -> void:
 	var st: Node2D = StarIcon.instantiate()

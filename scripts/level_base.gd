@@ -58,10 +58,13 @@ var _bud: Node2D
 var _hud: CanvasLayer
 var _win_screen: CanvasLayer
 var _level_over := false
+var _retries := 0
+var _previous_hearts := Game.MAX_HEARTS
 var _world: StaticBody2D
 
 
 func _ready() -> void:
+	Audio.stop_speech()
 	_setup()
 	if Game.storybook:
 		Game.Style.sky(self, false)
@@ -488,6 +491,23 @@ func _wire_ui() -> void:
 	Game.level_won.connect(_on_won)
 	Game.player_died.connect(_on_died)
 	Game.hearts_changed.connect(_on_hearts_changed)
+	Game.stars_changed.connect(_on_star)
+	_eva.connect("jump_landed", _on_jump_landed)
+
+
+func _on_star(count: int) -> void:
+	if not _level_over and count > 0 and count % 5 == 0:
+		Audio.encourage(38 if count == 5 else 39)
+
+
+func _on_jump_landed() -> void:
+	if _level_over:
+		return
+	if _retries > 0:
+		Audio.encourage(41)
+		_retries = 0
+	else:
+		Audio.encourage(37)
 
 
 ## --- Tok igre ---
@@ -509,7 +529,12 @@ func _process(_delta: float) -> void:
 
 
 func _on_hearts_changed(value: int) -> void:
-	if _bud != null and _bud.has_method("startle") and value < Game.MAX_HEARTS:
+	var lost_heart := value < _previous_hearts
+	_previous_hearts = value
+	if not _level_over and lost_heart:
+		_retries += 1
+		Audio.encourage(35 if _retries == 1 else 36)
+	if _bud != null and _bud.has_method("startle") and lost_heart:
 		_bud.startle()
 
 
@@ -526,6 +551,8 @@ func _on_won() -> void:
 
 	# Cela igra predjena? Ide zavrsni video umesto obicnog win ekrana.
 	if Game.all_completed():
+		while Audio.speaking():
+			await get_tree().process_frame
 		Audio.stop_music()
 		get_tree().change_scene_to_file("res://scenes/finale.tscn")
 		return

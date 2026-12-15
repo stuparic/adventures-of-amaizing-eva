@@ -115,6 +115,7 @@ var _free_camera := false
 
 
 func _ready() -> void:
+	Audio.stop_speech()
 	# Evina instanca nosi svoju Camera2D. Ugasi je i uzmi kontrolu -
 	# inace render prati nju, a zoom mapine kamere nema efekta.
 	var eva_cam := get_node_or_null("EvaMarker/Eva/Camera") as Camera2D
