@@ -18,8 +18,15 @@ Zvezdice se ne troše. U garderobi se biraju i frizura, boja kose, mašna i trag
 
 U **SELU** dodirni prijatelja da ga nahraniš, okupaš ili odabereš da prati
 Evu. Tu su i album, jaja sa iznenađenjima i radionica. U hranjenju pogledaj sličicu i izaberi
-tri užine po redu. Svih 46 prijatelja ima svoje omiljeno jelo. Strelice u radionici menjaju slobodno crtanje, leptira,
-ribicu i cvet. Bašta i svaka obojena slika ostaju sačuvane. Crtež, torta i ogrlica počinju iznova pri sledećoj poseti.
+tri užine po redu. Svih 46 prijatelja ima svoje omiljeno jelo.
+U kupanju dodirni tri fleke, pa isperi mehuriće. Četkom skini listiće i izaberi ukras.
+Svaki prijatelj pamti svoj ukras. Posle sledećeg četkanja možeš da ga promeniš ili ukloniš gumicom.
+Za maženje prati srca prstom ili ih dodiruj jedno po jedno. Kod dodavanja dodirni loptu tri puta, svaki put kad ti je prijatelj vrati. Nema vremenskog ograničenja.
+
+Paleta kod prijatelja otvara njegovu bojanku. Knjiga u radionici prikazuje galeriju
+sa svih 46 prijatelja, leptirom, ribicom, cvetom i praznim papirom za crtanje.
+Strelicama možeš da listaš slike. Igra čuva svaku bojanku zasebno i pamti baštu.
+Slobodno crtanje, torta i ogrlica počinju iznova pri sledećoj poseti.
 U pastelnoj verziji zadaci su kraći i Eva zadržava poslednje srce.
 Provera sela se pokreće komandom
 `godot --headless --path . tools/test_village.tscn --fixed-fps 60`.

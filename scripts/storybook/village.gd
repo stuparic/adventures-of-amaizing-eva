@@ -68,6 +68,11 @@ var hero: Node2D
 var playing := false
 var party: Node2D
 var album_page := 0
+var gallery_page := 0
+var paint_from_care := false
+var sheet := 0
+var sketch: Array = []
+const Care := preload("res://scripts/storybook/care.gd")
 var egg_announced := false
 var meal_hint_given := false
 
@@ -169,17 +174,25 @@ func show_page(which: String) -> void:
 		"village": _village()
 		"care": _care()
 		"meal": _meal()
+		"gallery": _gallery()
+		"bath","ball","brush","heart":
+			var activity := Care.new()
+			board.add_child(activity)
+			activity.setup(self,mode)
 		"album": _album()
 		"gift": _gift()
 		_:
 			var work := Workshop.new()
 			board.add_child(work)
 			work.setup(self,mode)
+			if mode == "paint" and sheet != 0: work._turn_sheet(sheet)
 
 
 func back() -> void:
 	Audio.stop_speech()
-	if mode == "meal":
+	if mode == "gallery":
+		show_page("paint")
+	elif mode in ["meal","bath","ball","brush","heart"] or (mode == "paint" and paint_from_care):
 		show_page("care")
 	elif mode == "village":
 		closed.emit()
@@ -188,6 +201,9 @@ func back() -> void:
 
 
 func _village() -> void:
+	paint_from_care = false
+	sheet = 0
+	sketch.clear()
 	var friends := Game.residents()
 	label("Evino selo",Vector2(600,58),560,44)
 	tool("moon" if phase == 2 else "day",Vector2(1124,58),_time_of_day,Color("554481"))
@@ -208,6 +224,7 @@ func _village() -> void:
 			icon(board,house,pos,1.15,colors[slot])
 			var b := button(key,pos+Vector2(0,28),_visit.bind(key),Color.TRANSPARENT,Vector2(260,294))
 			var doll := pet(b,key,Vector2(130,181),2.75 if Game.BABIES.has(key) else 3.65)
+			_decorate(doll,key)
 			_bob(doll)
 			if key == Game.companion(): icon(b,"heart",Vector2(198,128),0.72,ROSE_COLOR)
 		else:
@@ -280,15 +297,24 @@ func _visit(key: String) -> void:
 	show_page("care")
 
 
+func _decorate(doll: Node2D, key: String) -> void:
+	var accessory: String = Game.home.get("decoration_"+key,"")
+	if accessory in Care.ACCESSORIES:
+		icon(doll,accessory,Vector2(8,-11),0.13)
+
+
 func _care() -> void:
+	sheet = 0
+	sketch.clear()
 	var book := StoryPlayer.new()
 	board.add_child(book)
 	book.setup(selected)
 	var profile: Array = FRIENDS[selected]
 	label(profile[0],Vector2(600,41),900,38).name = "FriendName"
 	label(profile[1],Vector2(600,98),1000,31).name = "FriendStory"
-	var touch := button("pet",Vector2(600,304),_act.bind("heart"),Color.TRANSPARENT,Vector2(400,346))
+	var touch := button("pet",Vector2(600,304),_greet_pet,Color.TRANSPARENT,Vector2(400,346))
 	hero = pet(touch,selected,Vector2(200,175),7.3)
+	_decorate(hero,selected)
 	var food_button := button("apple",Vector2(319,545),_act.bind("apple"),TEAL)
 	_snack(food_button,Snacks.MENU[selected][0],food_button.size/2,1.1)
 	for i in 4:
@@ -303,6 +329,7 @@ func _care() -> void:
 	follow.add_child(eva)
 	pet(follow,selected,Vector2(154,86),1.7)
 	if chosen: icon(follow,"done",Vector2(189,28),0.55)
+	tool("paint",Vector2(1077,545),_paint_pet,PINK)
 	label("Prati me",Vector2(1007,341),210,24)
 
 
@@ -312,38 +339,74 @@ func _follow() -> void:
 	celebrate()
 
 
-func _act(key: String) -> void:
+func _greet_pet() -> void:
 	if playing: return
-	if key == "heart" and not board.get_node("Story").reading:
+	if not board.get_node("Story").reading:
 		Audio.greeting("name_" + selected)
-	if key == "apple":
-		show_page("meal")
-		return
 	playing = true
-	Audio.play("heart")
-	var item := icon(board,key,Vector2(328,342),1.3,ROSE_COLOR)
-	var tw := item.create_tween().set_parallel()
-	var to := Vector2(605,319)
-	match key:
-		"brush": item.position = Vector2(505,220); to = Vector2(679,221)
-		"ball": to = Vector2(853,358)
-		"bath": to = Vector2(590,190)
-		"heart": item.position = Vector2(665,246); to = Vector2(725,154)
-	tw.tween_property(item,"position",to,0.65).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(hero,"position:y",125.0 if key == "ball" else 157.0,0.33)
-	tw.tween_property(hero,"position:y",175.0,0.32).set_delay(0.33)
-	tw.tween_property(item,"modulate:a",0,0.25).set_delay(0.5)
-	if key == "bath":
-		for i in 6:
-			var bubble := icon(board,"bath",Vector2(500+i*40,340),0.72)
-			var drift := bubble.create_tween().set_parallel()
-			drift.tween_property(bubble,"position:y",175+i%3*40,0.8)
-			drift.tween_property(bubble,"modulate:a",0,0.45).set_delay(0.35)
-			drift.chain().tween_callback(bubble.queue_free)
+	var heart := icon(board,"heart",Vector2(704,209),1.1)
+	var tw := board.create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(heart,"position:y",143,0.52)
+	tw.tween_property(heart,"modulate:a",0,0.38).set_delay(0.16)
+	tw.tween_property(hero,"position:y",154,0.24)
+	tw.chain().tween_property(hero,"position:y",175,0.2)
 	tw.chain().tween_callback(func():
-		item.queue_free()
+		heart.queue_free()
 		playing = false
 	)
+
+
+func _paint_pet() -> void:
+	paint_from_care = true
+	Audio.stop_speech()
+	show_page("paint")
+	for child in board.get_children():
+		if child is Workshop: child.open_friend(selected)
+
+
+func _act(key: String) -> void:
+	Audio.stop_speech()
+	show_page("meal" if key == "apple" else key)
+
+
+func _choose_sheet(index: int) -> void:
+	sheet = index
+	show_page("paint")
+
+
+func _gallery_turn(direction: int) -> void:
+	gallery_page += direction
+	show_page("gallery")
+
+
+func _gallery() -> void:
+	var friends := Workshop.friend_keys()
+	var total := Workshop.TITLES.size()+friends.size()
+	var pages := ceili(total/10.0)
+	label("Moje bojanke    %d / %d" % [gallery_page+1,pages],Vector2(600,61))
+	for i in 10:
+		var index := gallery_page*10+i
+		if index >= total: break
+		var pos := Vector2(220+i%5*190,214+(i/5)*210)
+		var tile := button("sheet"+str(index),pos,_choose_sheet.bind(index),TEAL if i%2 else PLUM,Vector2(164,174))
+		var save_key: String
+		if index < Workshop.TITLES.size():
+			if index == 1:
+				var butterfly := pet(tile,"leptir",tile.size/2,3.6)
+				butterfly.set_process(false)
+			else:
+				icon(tile,["paint","","fish","garden"][index],tile.size/2,1.65)
+			save_key = Workshop.SAVES[index]
+		else:
+			var key: String = friends[index-Workshop.TITLES.size()]
+			var model := pet(tile,key,tile.size/2,3.6)
+			model.set_process(false)
+			save_key = "paint_"+key
+		var colors: Array = Game.home.get(save_key,[])
+		if not colors.is_empty() and not colors.has(-1):
+			icon(tile,"done",Vector2(137,143),0.72)
+	if gallery_page > 0: tool("back",Vector2(64,315),_gallery_turn.bind(-1))
+	if gallery_page+1 < pages: tool("next",Vector2(1136,315),_gallery_turn.bind(1))
 
 
 func _album() -> void:

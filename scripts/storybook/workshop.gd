@@ -42,6 +42,9 @@ func setup(host: Control, activity: String) -> void:
 			village.icon(b,"done",b.size/2,0.78)
 	pick(0,false)
 	if mode == "paint":
+		friends = friend_keys()
+		marks = village.sketch
+		village.tool("book",Vector2(217,58),_gallery,Color("178277"))
 		village.tool("back",Vector2(77,281),_turn_sheet.bind(-1))
 		village.tool("next",Vector2(1123,281),_toggle_coloring)
 	if mode == "garden":
@@ -62,6 +65,10 @@ func pick(i: int, sound := true) -> void:
 
 const TITLES := ["Crtaj prstom","Oboji leptira","Oboji ribicu","Oboji cvet"]
 const SAVES := ["","wings","fish_colors","petals"]
+const Portrait := preload("res://scripts/storybook/portrait.gd")
+var portrait: Portrait
+var friends: Array = []
+var save_key := ""
 var page := 0
 var regions: Array[Rect2] = []
 
@@ -71,10 +78,42 @@ func _region(x: float, y: float, rx: float, ry: float) -> void:
 	regions.append(Rect2(x,y,rx,ry))
 
 
+static func friend_keys() -> Array:
+	var keys := []
+	for level in Game.LEVELS: keys.append(level.friend)
+	keys.append_array(Game.BABIES.keys())
+	return keys
+
+
+func _gallery() -> void:
+	village.sheet = page
+	village.gallery_page = page / 10
+	village.show_page("gallery")
+
+
+func open_friend(key: String) -> void:
+	var index := friends.find(key)
+	if index >= 0: _turn_sheet(TITLES.size()+index-page)
+
+
 func _turn_sheet(direction: int) -> void:
-	page = posmod(page + direction,TITLES.size())
+	if portrait:
+		portrait.hide()
+		portrait.queue_free()
+		portrait = null
+	page = posmod(page + direction,TITLES.size()+friends.size())
 	coloring = page != 0
-	heading.text = TITLES[page]
+	if page < TITLES.size():
+		heading.text = TITLES[page]
+		save_key = SAVES[page]
+	else:
+		var key: String = friends[page-TITLES.size()]
+		save_key = "paint_"+key
+		heading.text = village.FRIENDS[key][0]
+		portrait = Portrait.new()
+		portrait.palette = PALETTE
+		portrait.prepare(key)
+		add_child(portrait)
 	drawing = false
 	touch_id = -1
 	regions.clear()
@@ -101,10 +140,14 @@ func _turn_sheet(direction: int) -> void:
 			_region(x,258,76,47)
 			_region(x,364,58,39)
 	if coloring:
-		wings = Game.home.get(SAVES[page],[]).duplicate()
-		if wings.size() != regions.size():
-			wings.resize(regions.size())
+		var count := portrait.shapes.size() if portrait else regions.size()
+		wings = Game.home.get(save_key,[]).duplicate()
+		if wings.size() != count:
+			wings.resize(count)
 			wings.fill(-1)
+		else:
+			for i in count: wings[i] = clampi(int(wings[i]),-1,PALETTE.size()-1)
+		if portrait: portrait.fills = wings
 	Audio.play("star")
 	queue_redraw()
 
@@ -113,10 +156,15 @@ func _toggle_coloring() -> void:
 	_turn_sheet(1)
 
 
+func _save_colors() -> void:
+	Game.remember(save_key,wings.duplicate())
+	if portrait: portrait.queue_redraw()
+
+
 func reset() -> void:
 	if coloring:
 		wings.fill(-1)
-		Game.remember(SAVES[page],wings)
+		_save_colors()
 	elif mode == "paint" and not marks.is_empty():
 		marks.pop_back()
 	elif mode == "garden":
@@ -128,7 +176,8 @@ func reset() -> void:
 
 
 func finish() -> void:
-	village.show_page("village")
+	if mode == "paint": village.back()
+	else: village.show_page("village")
 	village.celebrate()
 
 
@@ -170,7 +219,7 @@ func stamp(p: Vector2) -> void:
 				if section < 0: return
 				var first: bool = wings[section] == -1
 				wings[section] = color
-				Game.remember(SAVES[page],wings)
+				_save_colors()
 				if first and not wings.has(-1): village.celebrate()
 				queue_redraw()
 				Audio.play("star")
@@ -213,6 +262,7 @@ func _wing_size(i: int) -> Vector2:
 
 
 func _wing_index(p: Vector2) -> int:
+	if portrait: return portrait.find_field(p)
 	for i in range(regions.size()-1,-1,-1):
 		var region := regions[i]
 		if ((p-region.position)/region.size).length() <= 1: return i
@@ -252,7 +302,7 @@ func _draw() -> void:
 		"paint":
 			_box(SHEET,CREAM,36)
 			if coloring:
-				_picture()
+				if not portrait: _picture()
 				return
 			for mark in marks:
 				var col := Color(PALETTE[mark.color])

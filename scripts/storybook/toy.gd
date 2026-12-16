@@ -75,6 +75,14 @@ func _draw() -> void:
 			dot(Vector2.ZERO,27, Color("62d8db"))
 			for i in 3: oval(Vector2.UP.rotated(TAU*i/3)*13,Vector2(8,14),CREAM,TAU*i/3)
 			dot(Vector2.ZERO,7,ROSE)
+		"drop":
+			oval(Vector2(0,6),Vector2(19,20),Color("3486d3"))
+			draw_colored_polygon(PackedVector2Array([Vector2(-18,0),Vector2(0,-29),Vector2(18,0)]),Color("3486d3"))
+			oval(Vector2(-7,7),Vector2(4,7),CREAM)
+		"smudge":
+			for p in [Vector2(-9,6),Vector2(7,3),Vector2(2,-9)]: dot(p,16,Color("a57059"))
+			dot(Vector2(-7,-8),5,Color("e6b583"))
+			dot(Vector2(22,-21),5,Color("a57059"))
 		"bath":
 			for i in 3:
 				var p := [Vector2(-14,5),Vector2(10,10),Vector2(2,-15)][i] as Vector2

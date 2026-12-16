@@ -13,6 +13,63 @@ func check(ok: bool, what: String) -> void:
 		push_error(what)
 
 
+func _tap(activity: Node, at: Vector2) -> void:
+	var surface: Control = activity.host.board.get_node("PlaySurface")
+	var event := InputEventScreenTouch.new()
+	event.position = at-surface.position
+	for down in [true,false]:
+		event.pressed = down
+		surface.gui_input.emit(event)
+
+
+func _test_pictures(work: Workshop) -> void:
+	var pages := {}
+	for key in Workshop.friend_keys():
+		work.open_friend(key)
+		var portrait := work.portrait
+		check(key == work.save_key.trim_prefix("paint_"),"List "+key)
+		check(not pages.has(work.save_key),"Zasebna slika "+key)
+		pages[work.save_key] = true
+		check(work.wings.size() >= 10,"Detalji "+key)
+		for i in portrait.shapes.size():
+			var bounds := Rect2(portrait.shapes[i][0],Vector2.ZERO)
+			for pt in portrait.shapes[i]: bounds = bounds.expand(pt)
+			check(Workshop.SHEET.encloses(bounds),"Van papira "+key)
+			var found := false
+			for x in range(int(bounds.position.x),int(bounds.end.x),7):
+				if found: break
+				for y in range(int(bounds.position.y),int(bounds.end.y),7):
+					var at := Vector2(x,y)
+					if portrait.find_field(at) != i: continue
+					found = true
+					for j in 8:
+						if portrait.find_field(at+Vector2.RIGHT.rotated(j*PI/4)*17) != i:
+							found = false
+							break
+					if found: break
+			check(found,"Dodir "+key+" "+str(i))
+		work.pick(pages.size()%8,false)
+		work.stamp(Vector2(600,286))
+		check(work.wings.has(work.color),"Boja "+key)
+		await get_tree().process_frame
+	Game.home = JSON.parse_string(JSON.stringify(Game.home))
+	work._toggle_coloring()
+	check(not work.coloring,"Slobodno crtanje")
+	work.open_friend("maca")
+	check(work.wings.has(1),"Sačuvana maca")
+	work.reset()
+	work.open_friend("zeka")
+	check(work.wings.has(2),"Brisanje menja samo aktivnu sliku")
+	for i in work.portrait.shapes.size():
+		var pts := work.portrait.shapes[i]
+		for j in pts.size():
+			var inside := pts[j].lerp(pts[(j+pts.size()/2)%pts.size()],0.12)
+			if work._wing_index(inside)==i:
+				work.stamp(inside)
+				break
+	check(not work.wings.has(-1),"Sve boje na zeki")
+
+
 func _ready() -> void:
 	Audio._muted = true
 	Game.outfit = "flower"
@@ -84,8 +141,51 @@ func _ready() -> void:
 	check(village.mode == "care", "Povratak posle užine")
 	for action in ["bath","heart","ball","brush"]:
 		village._act(action)
-		await get_tree().create_timer(0.9).timeout
-		check(not village.playing, action)
+		var activity := village.board.get_node("CareActivity")
+		_tap(activity,Vector2(144,137))
+		check(activity.completed==0,"Promašaj "+action)
+		if action == "bath":
+			for spot in activity.targets: _tap(activity,spot.position)
+			check(activity.rinsing and activity.completed==0,"Sapun pre ispiranja")
+		for i in 3:
+			_tap(activity,activity.targets[0].position)
+			if action == "ball":
+				_tap(activity,activity.targets[0].position)
+				await get_tree().create_timer(1.25).timeout
+			check(activity.completed == i+1,"Napredak "+action)
+		if action == "brush":
+			village.board.get_node("bow").pressed.emit()
+			check(Game.home.get("decoration_zeka")=="bow","Ukras za zeku")
+		await get_tree().create_timer(1.8).timeout
+		check(village.mode == "care","Kraj "+action)
+	village._act("brush")
+	var brushing := village.board.get_node("CareActivity")
+	var surface := village.board.get_node("PlaySurface")
+	var press := InputEventScreenTouch.new()
+	press.pressed = true
+	press.position = brushing.targets[0].position-surface.position
+	surface.gui_input.emit(press)
+	for i in 2:
+		var drag := InputEventScreenDrag.new()
+		drag.position = brushing.targets[0].position-surface.position
+		surface.gui_input.emit(drag)
+	check(brushing.completed==3,"Četkanje prevlačenjem")
+	village.board.get_node("wipe").pressed.emit()
+	check(Game.home.get("decoration_zeka")=="","Skidanje ukrasa")
+	village.back()
+	village._act("ball")
+	_tap(village.board.get_node("CareActivity"),village.board.get_node("CareActivity").targets[0].position)
+	village.back()
+	village._paint_pet()
+	await get_tree().create_timer(1.4).timeout
+	check(village.mode=="paint","Prekid igre loptom")
+	village.board.get_node("book").pressed.emit()
+	check(village.mode=="gallery","Izbor bojanki")
+	village._gallery_turn(4)
+	village.board.get_node("sheet49").pressed.emit()
+	check(village.mode=="paint","Poslednja bojanka")
+	village.back()
+	check(village.mode=="care","Povratak kod zeke")
 	for activity in ["gift","album","cake","beads","garden","paint"]:
 		village.show_page(activity)
 		await get_tree().process_frame
@@ -108,7 +208,7 @@ func _ready() -> void:
 						for i in count:
 							check(reachable.has(i), "Polje %d" % i)
 						node._toggle_coloring()
-					check(not node.coloring, "Slobodno crtanje")
+					await _test_pictures(node)
 	village.queue_free()
 	await get_tree().process_frame
 	for key in Game.Style.OUTFITS:
