@@ -98,7 +98,7 @@ func _toggle() -> void:
 	request.request_completed.connect(_downloaded)
 	_display("book","Učitavam…")
 	restart.hide()
-	if request.request(base+"stories/"+file+"?v=3") != OK:
+	if request.request(base+"stories/"+file+"?v=4") != OK:
 		_downloaded(-1,0,PackedStringArray(),PackedByteArray())
 
 

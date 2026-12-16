@@ -9,7 +9,8 @@ func _ready() -> void:
 		Game.completed[level.id] = true
 	var finale := preload("res://scenes/finale.tscn").instantiate()
 	add_child(finale)
-	var limit := get_tree().create_timer(25.0)
+	const TIMEOUT := 45.0
+	var limit := get_tree().create_timer(TIMEOUT)
 	var heard: Array[String] = []
 	var previous := ""
 	var interrupted := false
@@ -22,7 +23,7 @@ func _ready() -> void:
 			if previous != "":
 				interrupted = true
 			heard.append(key)
-			print(key, " ", snappedf(25.0 - limit.time_left, 0.01))
+			print(key, " ", snappedf(TIMEOUT - limit.time_left, 0.01))
 		previous = key
 		if finale._done:
 			break

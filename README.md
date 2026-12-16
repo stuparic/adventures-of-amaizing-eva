@@ -33,7 +33,7 @@ Dugme **Ispočetka** vraća priču na početak. Kada je zvuk isključen,
 **Uključi zvuk** uključuje zvuk igre i pokreće priču.
 
 Tekstovi su u `stories/<ključ>.md`, a sintetizovan glas u
-`stories/audio/<ključ>.ogg`. Za varijantu B koristi se OmniVoice BF16 preko MLX Audio, sa tri snimljena ohrabrenja kao uzorkom glasa (40, 43 i 34). Godot čita gotove snimke sa diska.
+`stories/audio/<ključ>.ogg`. Za svih 46 priča koristi se OmniVoice BF16 preko MLX Audio. Uzorak je tatino čitanje odlomka o Čarliju. Snimci su obrađeni da se suglasnici jasnije čuju, a glasnoća je ujednačena. Godot čita gotove snimke sa diska.
 Veb verzija preuzima po jednu priču na dodir, pa prvo slušanje traži vezu.
 Posle ručnog izvoza za veb pokreni `python3 tools/package_stories.py build/web`.
 Za proveru trajanja i kontrola pokreni `godot --headless --max-fps 60 tools/test_stories.tscn`.

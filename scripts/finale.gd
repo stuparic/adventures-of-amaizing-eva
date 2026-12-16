@@ -212,6 +212,12 @@ func _run() -> void:
 
 	if _done: return
 	await get_tree().create_timer(0.8).timeout
+	# Reprodukcija zvuka može da kasni za animacijom na sporijem uređaju.
+	if Audio.speaking():
+		while not _done and Audio.speaking():
+			await get_tree().process_frame
+		if _done: return
+		await get_tree().create_timer(0.28).timeout
 	_finish()
 
 

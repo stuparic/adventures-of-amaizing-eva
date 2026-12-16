@@ -49,4 +49,4 @@ Neobrađeni snimci i odbačeni pokušaji nisu deo igre.
 ## Priče prijatelja
 
 Priče su originalni tekstovi za Evu. Glas je sintetizovan lokalno
-modelom OmniVoice BF16 preko MLX Audio, uz uzorke tatinog glasa.
+modelom OmniVoice BF16 preko MLX Audio, uz uzorak tatinog čitanja priče o Čarliju.
