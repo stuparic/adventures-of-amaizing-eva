@@ -4,6 +4,7 @@ const KINDS := ["pcela","leptir","zabica","puzic","jagnje","jednorog","kit","sko
 var kind := "maca"
 var sleepy := false
 var waving := false
+var motion := 0.0
 
 
 func _draw() -> void:
@@ -18,9 +19,9 @@ func _draw_islander() -> void:
 		"pcela", "leptir":
 			var bee := kind == "pcela"
 			for side in [-1,1]:
-				var at := Vector2(side*11,-5+lift)
-				oval(at,Vector2(7,10),Color("aff1fd") if bee else Color("ab73e8"),side*0.47)
-				oval(at,Vector2(4,6),CREAM if bee else Color("ffd575"),side*0.47)
+				var at := Vector2(side*(11+motion*2),-5+lift-motion*1.6)
+				oval(at,Vector2(7,10),Color("aff1fd") if bee else Color("ab73e8"),side*(0.47+motion*0.36))
+				oval(at,Vector2(4,6),CREAM if bee else Color("ffd575"),side*(0.47+motion*0.36))
 				if not bee:
 					dot(Vector2(side*11,7),7,ROSE)
 					dot(Vector2(side*12,7),3,CREAM)
@@ -52,8 +53,8 @@ func _draw_islander() -> void:
 			oval(Vector2(0,9),Vector2(18,4),Color("f9d282"))
 			center = Vector2(-9,1)
 			for s in [-1,1]:
-				draw_line(center,center+Vector2(s*5,-14),GOLD,1.4,true)
-				dot(center+Vector2(s*5,-14),2,ROSE)
+				draw_line(center,center+Vector2(s*5+motion*1.6,-14),GOLD,1.4,true)
+				dot(center+Vector2(s*5+motion*1.6,-14),2,ROSE)
 			dot(center,9,Color("ffe39d"))
 			size = 4.4
 		"jagnje","jednorog":
@@ -71,11 +72,12 @@ func _draw_islander() -> void:
 			center = Vector2(0,-2)
 			oval(center,Vector2(10,9),Color("ffd8bb") if lamb else CREAM)
 			oval(center+Vector2(0,4),Vector2(5.1,3.2),Color("ffccd3"))
+			for s in [-1,1]: dot(center+Vector2(s*1.7,4),0.58,Color("b76387"))
 			if not lamb: oval(Vector2(4,-10),Vector2(7,3.3),ROSE,0.36)
 			flower(Vector2(-7,-10),3.5,ROSE)
 		"kit":
 			for s in [-1,1]:
-				oval(Vector2(14+3*s,-4+lift),Vector2(5,2.7),Color("569ccf"),s*-0.71)
+				oval(Vector2(14+3*s,-4+lift+3*motion),Vector2(5,2.7),Color("569ccf"),s*-0.71)
 				oval(Vector2(-4+s*3,-14),Vector2(1.8,4),Color("60d5fa"),s*0.65)
 			oval(Vector2(0,2),Vector2(16,11),Color("62b1ef"))
 			oval(Vector2(-2,8),Vector2(12,5),CREAM)
@@ -84,7 +86,7 @@ func _draw_islander() -> void:
 		"skoljka":
 			for j in range(-3,4):
 				var ang := j*0.36
-				oval(Vector2(0,7)+Vector2.UP.rotated(ang)*10,Vector2(5,11),ROSE if j%2 else Color("ffabc3"),ang)
+				oval(Vector2(0,7)+Vector2.UP.rotated(ang)*(10+motion),Vector2(5,11),ROSE if j%2 else Color("ffabc3"),ang)
 			oval(Vector2(0,8),Vector2(16,6),Color("c36da9"))
 			center = Vector2(0,1)
 			dot(center,9,CREAM)
@@ -98,7 +100,7 @@ func _draw_islander() -> void:
 			oval(Vector2(0,1),Vector2(14,7),Color.WHITE)
 		"danica":
 			for i in 5:
-				var a := TAU*i/5
+				var a := TAU*i/5+motion*0.13
 				oval(Vector2.UP.rotated(a)*8,Vector2(6,9),GOLD,a)
 			dot(Vector2.ZERO,10,GOLD)
 			sparkle(Vector2(-1,-9),3.1,CREAM)

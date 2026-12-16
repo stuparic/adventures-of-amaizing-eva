@@ -22,6 +22,48 @@ func _tap(activity: Node, at: Vector2) -> void:
 		surface.gui_input.emit(event)
 
 
+func _press_pet(pet: Control, at: Vector2, down: bool, finger := 0) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.index = finger
+	touch.position = at
+	touch.pressed = down
+	pet._gui_input(touch)
+
+
+func _test_petting(village: Control) -> void:
+	var pet: Control = village.board.get_node("pet")
+	var center := Vector2(200,175)
+	for zone in ["head","nose","paw"]:
+		var at: Vector2 = {"head":Vector2(200,80),"nose":center,"paw":Vector2(280,230)}[zone]
+		_press_pet(pet,at,true)
+		_press_pet(pet,at,false)
+		check(pet.reaction==zone and not pet.voice.playing,"Dodir bez zvuka "+zone)
+		await get_tree().create_timer(0.55).timeout
+	_press_pet(pet,center,true)
+	_press_pet(pet,center,false,1)
+	check(pet.pointer==0,"Drugi prst ne prekida maženje")
+	for x in [295,110,285]:
+		var drag := InputEventScreenDrag.new()
+		drag.position = Vector2(x,175)
+		pet._gui_input(drag)
+	_press_pet(pet,center,false)
+	check(pet.sleeping and pet.model.sleepy,"San posle maženja")
+	await get_tree().create_timer(1.0).timeout
+	_press_pet(pet,center,true)
+	_press_pet(pet,center,false)
+	check(not pet.sleeping and pet.reaction=="wake","Buđenje")
+	Audio._muted = false
+	await get_tree().create_timer(0.55).timeout
+	pet._react("nose")
+	check(pet.voice.playing,"Glas ljubimca")
+	pet.book.reading = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not pet.voice.playing,"Priča ima prednost")
+	pet.book.reading = false
+	Audio._muted = true
+
+
 func _test_pictures(work: Workshop) -> void:
 	var pages := {}
 	for key in Workshop.friend_keys():
@@ -109,6 +151,9 @@ func _ready() -> void:
 	for key in Game.residents():
 		village._visit(key)
 		await get_tree().process_frame
+		var main_pet := village.board.get_node("pet")
+		check(main_pet.voice.stream != null and main_pet.voice.stream.get_length()>0.3,"Zvuk "+key)
+		check(main_pet.profile.size()==3,"Ponašanje "+key)
 		var name_clip := Audio._load_friend_voice("name_" + key, false)
 		check(name_clip != null and name_clip.get_length() >= 0.5, "Ime " + key)
 		var title: Label = village.board.get_node("FriendName")
@@ -128,6 +173,7 @@ func _ready() -> void:
 	check(village.board.has_node(Game.LEVELS[-1].friend), "Poslednja nalepnica")
 	check(stories.size() == Game.LEVELS.size() + Game.BABIES.size(), "Svi opisi")
 	village._visit("zeka")
+	await _test_petting(village)
 	village._act("apple")
 	check(village.mode == "meal" and village.meal[0] == "root", "Zekina užina")
 	village._feed(village.meal[1])
@@ -158,6 +204,7 @@ func _ready() -> void:
 			check(Game.home.get("decoration_zeka")=="bow","Ukras za zeku")
 		await get_tree().create_timer(1.8).timeout
 		check(village.mode == "care","Kraj "+action)
+		check(village.board.get_node("pet").sleeping==(action=="heart"),"San "+action)
 	village._act("brush")
 	var brushing := village.board.get_node("CareActivity")
 	var surface := village.board.get_node("PlaySurface")

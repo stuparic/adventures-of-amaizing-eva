@@ -6,20 +6,30 @@ var _time := 0.0
 var _next_draw := 0.0
 var _step := 0.0
 var _air := false
+var _cycle := 0.0
+var _pace := 0.0
+var _rise := 0.0
+var _landing := 0.0
 
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	_time += delta
+	if actor != null:
+		var airborne := not actor.is_on_floor()
+		if _air and not airborne: _landing = 1.0
+		_air = airborne
+		_landing = move_toward(_landing,0.0,delta*5.8)
+		_rise = move_toward(_rise,clampf(-actor.velocity.y/280.0,-1,1) if _air else 0.0,delta*8.0)
+		_pace = move_toward(_pace,minf(absf(actor.velocity.x)/153.0,1.0) if not _air else 0.0,delta*9.0)
+		_cycle = fmod(_cycle+delta*clampf(absf(actor.velocity.x)*0.105,6.0,19.0),TAU)
+		_step = sin(_cycle)*_pace
 	if Game.touch_device:
 		if _time < _next_draw:
 			return
 		# Pozicija se pomera punom brzinom. Ređe menjamo samo pozu.
 		_next_draw = _time + (0.032 if actor else 0.08)
-	if actor != null:
-		_air = not actor.is_on_floor()
-		_step = sin(_time * 17.0) * minf(absf(actor.velocity.x) / 162.0, 1.0)
 	queue_redraw()
 
 
@@ -38,14 +48,14 @@ func _draw() -> void:
 		hair = Color(["ffd665", "9c6349", "533d61", "f98dae", "e97146"][int(Game.home.get("hair", 0)) % 5])
 		shadow = hair.darkened(0.24)
 	var skin := Color("ffe2c9")
-	var bob := sin(_time * 3.2) * 0.35
+	var bob := sin(_time * 3.2)*0.35-absf(_step)*0.85+_landing*1.2
 	var head := Vector2(0, -9 + bob)
 	for side in [-1, 1]:
 		var s := float(side)
 		if fairy or outfit == "pixie":
 			oval(Vector2(s * 9, 1), Vector2(4, 8), Color("e6fcff"), s * 0.72)
 			oval(Vector2(s * 9, 5), Vector2(3, 5), Color("a7eefa"), s * 1.9)
-		var tail := head + Vector2(s * 9.2, 1 + sin(_time * 4 + s) * 0.7)
+		var tail := head + Vector2(s*9.2-_pace*1.2,1+sin(_time*4+s)*0.7+_rise*1.5+_step*s*0.6)
 		var cut := 0 if fairy else int(Game.home.get("cut", 0))
 		if cut == 1:
 			tail.y -= 8
@@ -54,8 +64,9 @@ func _draw() -> void:
 		oval(tail, Vector2(4.5, 6.4), shadow, -s * 0.35)
 		oval(tail + Vector2(0, -0.9), Vector2(4, 5.5), hair, -s * 0.35)
 		dot(tail + Vector2(0, -4.5), 2.1, dress)
-		var stride := 1.0 if _air else _step
-		var foot := Vector2(s * (3.0 + 1.9 * stride), 11 - maxf(0, s * stride) * 2)
+		var stride := 0.7+0.4*_rise if _air else _step
+		var lift := (1.7+s*1.2+_rise) if _air else maxf(0.0,s*cos(_cycle))*_pace*2.9
+		var foot := Vector2(s*(3.0+2.35*stride),11-lift)
 		if outfit == "mermaid":
 			oval(Vector2(0, 6), Vector2(6.6, 7), dress)
 			oval(Vector2(s * 3.2, 12), Vector2(4.6, 2.2), Color("71ead8"), -s * 0.5)
@@ -63,7 +74,7 @@ func _draw() -> void:
 			draw_line(Vector2(s * 2.5, 4), foot, CREAM, 3.5, true)
 			oval(foot, Vector2(2.9, 1.85), dress.darkened(0.22))
 			oval(foot - Vector2(0, 0.6), Vector2(2.55, 1.25), dress)
-		var hand := Vector2(s * 8, -2 if _air else 3 + s * _step * 2)
+		var hand := Vector2(s*(8-1.2*_step), -1.8-_rise*2.3+s if _air else 3+s*_step*2.7)
 		draw_line(Vector2(s * 3, 0), hand, skin, 3.2, true)
 		dot(hand, 1.85, skin)
 		dot(Vector2(s * 5, 0.7), 2.6, dress.lightened(0.38))

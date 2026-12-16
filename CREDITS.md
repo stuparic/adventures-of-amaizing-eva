@@ -50,3 +50,7 @@ Neobrađeni snimci i odbačeni pokušaji nisu deo igre.
 
 Priče su originalni tekstovi za Evu. Glas je sintetizovan lokalno
 modelom OmniVoice BF16 preko MLX Audio, uz uzorak tatinog čitanja priče o Čarliju.
+
+## Zvuci prijatelja
+
+Kratki stilizovani zvuci životinja i čarobnih prijatelja generisani su lokalno pomoću [skripte za zvukove](tools/pet_sounds.py). Svi prijatelji koriste kombinacije 16 zvukova sa različitim visinama tona.

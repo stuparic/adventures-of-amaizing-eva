@@ -36,8 +36,7 @@ func _draw() -> void:
 	if COATS.has(kind):
 		_plush()
 		if baby:
-			flower(Vector2(8,-11),4.2,Color("ff84c2"))
-			sparkle(Vector2(-10,-14),3.6,GOLD)
+			_baby_details()
 		return
 	var bunny := kind == "zeka"
 	var squirrel := kind == "veverica"
@@ -45,18 +44,20 @@ func _draw() -> void:
 	var edge := fur.darkened(0.16)
 	if squirrel:
 		oval(Vector2(10, 2), Vector2(7, 11), edge, 0.31)
-		dot(Vector2(12, -6), 7, fur)
-		draw_arc(Vector2(11, -5), 4, -PI, 1.6, 24, Color("ffd5ab"), 2, true)
+		dot(Vector2(12+motion*1.5, -6), 7, fur)
+		draw_arc(Vector2(11+motion*1.5, -5), 4, -PI, 1.6, 24, Color("ffd5ab"), 2, true)
 	elif not bunny:
-		draw_arc(Vector2(-10, 3), 6, 0.4, 3.6, 22, edge, 4, true)
+		var tail := Vector2(-10,3)
+		draw_arc(tail,6,0.4,3.6+motion*0.5,22,edge,4,true)
+		dot(tail+Vector2.RIGHT.rotated(3.6+motion*0.5)*6,2.1,CREAM)
 	oval(Vector2(0, 6), Vector2(9.5, 9), edge)
 	oval(Vector2(0, 6), Vector2(8.8, 8.4), fur)
 	oval(Vector2(0, 8), Vector2(5.5, 5.6), Color.WHITE)
 	for s in [-1, 1]:
 		var ear := Vector2(7 * s, -12)
 		if bunny:
-			oval(ear, Vector2(3.8, 9.7), fur, 0.22 * s)
-			oval(ear, Vector2(2, 7), Color("ffa2b9"), 0.22 * s)
+			oval(ear, Vector2(3.8, 9.7), fur, (0.22 + motion*0.18) * s)
+			oval(ear, Vector2(2, 7), Color("ffa2b9"), (0.22 + motion*0.18) * s)
 		elif squirrel:
 			dot(ear, 4.3, edge)
 			dot(ear, 2.7, Color("ffbac0"))
@@ -80,9 +81,34 @@ func _draw() -> void:
 			dot(eye + Vector2(0.65, 1.1), 0.48, Color.WHITE)
 		oval(Vector2(s * 1.8, 0), Vector2(2.6, 2.1), Color.WHITE)
 		if not sleepy: draw_arc(Vector2(s * 1.2, -0.45), 1.2, 0, PI, 12, INK, 0.55, true)
+	if not bunny and not squirrel:
+		for x in [-3,0,3]:
+			oval(Vector2(x,-11.6),Vector2(0.85,2.2),Color("e69252"),-x*0.07)
+		for s in [-1,1]:
+			for i in 2: draw_line(Vector2(s*8,1+i),Vector2(s*14,0.2+3*i),Color("ad6158"),0.48,true)
 	if sleepy: oval(Vector2(0,1),Vector2(1,1.5),INK)
 	oval(Vector2(0, -1), Vector2(1.25, 0.85), Color("ae5869"))
 	flower(Vector2(8, -10), 3.6, ROSE)
+
+
+func _baby_details() -> void:
+	match kind:
+		"ptica":
+			# Pile nosi kapicu od ljuske.
+			oval(Vector2(0,-13),Vector2(6.8,4.8),CREAM)
+			for x in [-4,0,4]:
+				oval(Vector2(x,-10),Vector2(2.3,2),CREAM)
+				dot(Vector2(x,-13.8),0.95,Color("ffc581"))
+		"zmajcic":
+			for i in 3:
+				sparkle(Vector2(9+i*3,-8-i*3+motion),2+i*0.4,GOLD)
+			flower(Vector2(0,8.7),3.4,ROSE)
+		"pingvin":
+			oval(Vector2(0,6),Vector2(8.6,1.7),Color("54c9df"))
+			oval(Vector2(5,9),Vector2(1.8,4),Color("54c9df"),-0.52)
+			oval(Vector2(0,-13),Vector2(10,4.6),Color("8bdcf7"))
+			oval(Vector2(0,-11.2),Vector2(11.1,1.9),CREAM)
+			dot(Vector2(-4,-17),2.8,CREAM)
 
 
 const COATS := {
@@ -102,6 +128,7 @@ const DARK := Color("554464")
 
 func _plush() -> void:
 	var fur := Color(COATS[kind])
+	if baby and kind == "zmajcic": fur = Color("72dac4")
 	var shade := fur.lerp(INK, 0.26)
 	if kind in ["delfin","morskikonj","labud","kornjaca"]:
 		_swimmer(fur,shade)
@@ -114,6 +141,16 @@ func _plush() -> void:
 
 func _back(fur: Color, shade: Color) -> void:
 	match kind:
+		"kuca":
+			var tail := Vector2(8,9)
+			var tip := Vector2(17+2.2*motion,1+6.5*motion)
+			var bend := Vector2(16,10+motion*2)
+			var points := PackedVector2Array()
+			for i in 10:
+				var f := i/9.0
+				points.append(tail.lerp(bend,f).lerp(bend.lerp(tip,f),f))
+			draw_polyline(points,Color("ab6548"),4.6,true)
+			dot(tip,2.5,CREAM)
 		"jez":
 			for i in 15:
 				var v := Vector2.UP.rotated(TAU * i / 15)
@@ -140,15 +177,15 @@ func _back(fur: Color, shade: Color) -> void:
 			for s in [-1, 1]:
 				var wing := Color("bcf9f9") if kind == "vila" else shade
 				for i in 3:
-					oval(Vector2(s * (14 - i * 2), 1 + i * 3), Vector2(3.6, 8 - i), wing, s * 0.65)
-					oval(Vector2(s * (14 - i * 2), 1 + i * 3), Vector2(2.5, 6 - i), wing.lightened(0.36), s * 0.65)
+					oval(Vector2(s * (14 - i * 2+motion*1.8), 1 + i * 3-motion*1.4), Vector2(3.6, 8 - i), wing, s * 0.65)
+					oval(Vector2(s * (14 - i * 2+motion*1.8), 1 + i * 3-motion*1.4), Vector2(2.5, 6 - i), wing.lightened(0.36), s * 0.65)
 
 
 func _body(fur: Color, shade: Color) -> void:
 	if kind == "hobotnica":
 		for i in 8:
 			var x := (i - 3.5) * 4
-			oval(Vector2(x, 9 - absf(x) * 0.23), Vector2(3, 5.5), shade if i % 2 else fur, x * -0.06)
+			oval(Vector2(x, 9 - absf(x) * 0.23), Vector2(3, 5.5), shade if i % 2 else fur, x * -0.06+motion*0.24)
 			dot(Vector2(x * 1.1, 12 - absf(x) * 0.23), 1.1, CREAM)
 		return
 	if kind == "rakic":
@@ -171,7 +208,11 @@ func _body(fur: Color, shade: Color) -> void:
 		else:
 			oval(Vector2(s * 5, 13), Vector2(3.8, 2.6), GOLD if kind in BIRDS else coat)
 		var wing := kind in BIRDS
-		oval(Vector2(s * 11, 4) if waving and s == 1 else Vector2(s * 8, 7), Vector2(2.9, 5 if wing else 3.5), shade if wing else coat, s * (-0.57 if wing else 0.6))
+		oval(Vector2(s * 11, 4) if waving and s == 1 else Vector2(s * 8, 7+motion*s), Vector2(2.9, 5 if wing else 3.5), shade if wing else coat, s * (-0.57 if wing else 0.6))
+	if kind == "kuca":
+		oval(Vector2(0,5.6),Vector2(7.7,1.35),Color("3eabba"))
+		dot(Vector2(0,7.3),2.0,GOLD)
+		dot(Vector2(-0.65,6.8),0.58,CREAM)
 	if kind == "vidra":
 		oval(Vector2(0, 9), Vector2(5, 3.8), Color("ffacd2"))
 		for i in [-1, 0, 1]:
@@ -192,7 +233,7 @@ func _head(fur: Color, shade: Color) -> void:
 		var ear := Vector2(s * 9, -11)
 		match kind:
 			"kuca":
-				oval(Vector2(11 * s, -5), Vector2(4.5, 9), Color("ad6558"), s * 0.32)
+				oval(Vector2(11 * s, -5), Vector2(4.5, 9), Color("ad6558"), s * (0.32+motion*0.14))
 			"panda", "medvedic", "dabar", "koala", "vidra", "vevericaB", "krtica":
 				var r := 7.1 if kind == "koala" else 4.8
 				dot(ear, r, DARK if kind == "panda" else shade)
@@ -225,6 +266,21 @@ func _head(fur: Color, shade: Color) -> void:
 			oval(Vector2(s * 6, -11), Vector2(7.4, 3.6), hair, s * 0.37)
 		flower(Vector2(9, -10), 4.3, ROSE)
 	if kind == "robot": oval(center, Vector2(11.6, 8), Color("433a60"))
+	if kind == "sova":
+		for i in 3:
+			draw_arc(Vector2(0,7+i*2),1.25,0.2,PI-0.2,10,CREAM,0.65,true)
+	if kind == "pingvin":
+		for s in [-1,1]: oval(Vector2(1.9*s,5),Vector2(2.4,1.5),ROSE,s*0.3)
+		dot(Vector2(0,5),1.1,GOLD)
+	if kind == "medvedic":
+		for s in [-1,1]: dot(Vector2(s*7,1.3),0.6,Color("97526a"))
+		oval(Vector2(0,7),Vector2(4,3.2),GOLD)
+		oval(Vector2(0,5.2),Vector2(4.2,1.2),Color("c57742"))
+		dot(Vector2(1.5,6.5),1,CREAM)
+	if kind == "krtica":
+		for s in [-1,1]:
+			oval(Vector2(8*s,8),Vector2(4,3),Color("f89db1"))
+			for i in 3: dot(Vector2((6+i*2)*s,9.8),0.92,CREAM)
 	if kind == "macak":
 		for x in [-4, 0, 4]:
 			oval(Vector2(x, -11), Vector2(1.1, 2.6), shade, -x * 0.05)
@@ -247,7 +303,7 @@ func _expression(fur: Color) -> void:
 				dot(Vector2(s * 8, -8), 1.2, CREAM)
 				dot(Vector2(s * 5, -10), 0.8, CREAM)
 		oval(eye + Vector2(3 * s, 3.6), Vector2(2.4, 1.4), Color("ff95a6"))
-		if kind == "koala" or sleepy:
+		if sleepy:
 			draw_arc(eye, 2, 0.15, PI - 0.15, 12, INK, 0.95, true)
 		else:
 			var iris := Color("242039") if kind == "panda" else INK
@@ -287,7 +343,7 @@ func _profile_eye(at: Vector2) -> void:
 
 
 func _swimmer(fur: Color, shade: Color) -> void:
-	var lift := -3 if waving else 0
+	var lift := (-3.0 if waving else 0.0)+motion*1.6
 	match kind:
 		"delfin":
 			oval(Vector2(3,-8),Vector2(3.6,7.3),shade,0.7)

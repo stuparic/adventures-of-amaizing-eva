@@ -6,6 +6,7 @@ var phase := 0
 func _draw() -> void:
 	var sky := [Color("9ce2fa"),Color("ffaeba"),Color("534e93")]
 	var light := [Color("fff5d4"),Color("ffe4aa"),Color("c492d9")]
+	draw_rect(Rect2(-900,-900,3000,885),sky[phase])
 	for i in 80:
 		draw_rect(Rect2(-900,i*6-20,3000,7),sky[phase].lerp(light[phase],i/80.0))
 	if phase == 2:

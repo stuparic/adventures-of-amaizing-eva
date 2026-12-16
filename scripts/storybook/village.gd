@@ -72,6 +72,8 @@ var gallery_page := 0
 var paint_from_care := false
 var sheet := 0
 var sketch: Array = []
+const PetPlay := preload("res://scripts/storybook/pet_play.gd")
+var nap := false
 const Care := preload("res://scripts/storybook/care.gd")
 var egg_announced := false
 var meal_hint_given := false
@@ -89,6 +91,13 @@ func _fit() -> void:
 	var factor := minf(size.x / 1200.0, size.y / 610.0)
 	board.scale = Vector2.ONE * factor
 	board.position = (size - board.size * factor) / 2.0
+	if mode == "care":
+		# Na širokom ekranu prsti su bliži bočnim dugmadima.
+		var extra := clampf((size.x/factor-1200)*0.27,0,80) if factor>0 else 0.0
+		for child in board.get_children():
+			if child.has_meta("rest_x"):
+				var x := float(child.get_meta("rest_x"))
+				child.position.x = x+signf(x-600)*extra
 
 
 func icon(parent: Node, kind: String, p: Vector2, factor := 1.0, color := Color("ff99b3")) -> Node2D:
@@ -138,8 +147,8 @@ func label(text: String, p: Vector2, width := 700.0, font := 36) -> Label:
 	l.text = text
 	l.add_theme_font_size_override("font_size",font)
 	l.add_theme_color_override("font_color",Color("59355f"))
+	l.add_theme_constant_override("outline_size",8 if phase==2 else 6)
 	l.add_theme_color_override("font_outline_color",Color("fff9ed"))
-	l.add_theme_constant_override("outline_size",8)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size = Vector2(width,58)
 	l.position = p-l.size/2
@@ -159,7 +168,7 @@ func show_page(which: String) -> void:
 	board = Control.new()
 	board.size = Vector2(1200,610)
 	add_child(board)
-	_fit()
+	# Menjamo samo providnost sadržaja, bez pomeranja dodirnih meta.
 	var scene := Meadow.new()
 	scene.phase = phase
 	board.add_child(scene)
@@ -186,6 +195,9 @@ func show_page(which: String) -> void:
 			board.add_child(work)
 			work.setup(self,mode)
 			if mode == "paint" and sheet != 0: work._turn_sheet(sheet)
+	_fit()
+	board.modulate.a = 0.78
+	board.create_tween().tween_property(board,"modulate:a",1.0,0.14).set_trans(Tween.TRANS_SINE)
 
 
 func back() -> void:
@@ -284,8 +296,10 @@ func _bob(item: Node2D) -> void:
 func _hatch(key: String) -> void:
 	Game.remember("egg_"+key,true)
 	_visit(key)
-	hero.scale = Vector2.ONE*0.1
-	hero.create_tween().tween_property(hero,"scale",Vector2.ONE*7.3,0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var newborn := board.get_node("pet") as Control
+	newborn.pivot_offset = newborn.size/2
+	newborn.scale = Vector2.ONE*0.1
+	newborn.create_tween().tween_property(newborn,"scale",Vector2.ONE,0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	celebrate()
 
 
@@ -311,15 +325,20 @@ func _care() -> void:
 	book.setup(selected)
 	var profile: Array = FRIENDS[selected]
 	label(profile[0],Vector2(600,41),900,38).name = "FriendName"
-	label(profile[1],Vector2(600,98),1000,31).name = "FriendStory"
-	var touch := button("pet",Vector2(600,304),_greet_pet,Color.TRANSPARENT,Vector2(400,346))
-	hero = pet(touch,selected,Vector2(200,175),7.3)
+	var description := label(profile[1],Vector2(600,98),960,31)
+	description.name = "FriendStory"
+	description.add_theme_font_size_override("font_size",clampi(int(1710.0/profile[1].length()),27,33))
+	var touch := PetPlay.new()
+	board.add_child(touch)
+	touch.setup(selected,book,nap)
+	nap = false
+	hero = touch.model
 	_decorate(hero,selected)
-	var food_button := button("apple",Vector2(319,545),_act.bind("apple"),TEAL)
+	var food_button := button("apple",Vector2(252,545),_act.bind("apple"),TEAL)
 	_snack(food_button,Snacks.MENU[selected][0],food_button.size/2,1.1)
 	for i in 4:
 		var key: String = ["ball","bath","brush","heart"][i]
-		tool(key,Vector2(459+i*140,545),_act.bind(key),[PLUM,PINK,TEAL,PLUM][i])
+		tool(key,Vector2(392+i*140,545),_act.bind(key),[PLUM,PINK,TEAL,PLUM][i])
 	var chosen := selected == Game.companion()
 	var follow := button("follow",Vector2(1007,290),_follow,TEAL if chosen else PINK,Vector2(222,166))
 	var eva := Game.Style.Doll.new()
@@ -329,31 +348,16 @@ func _care() -> void:
 	follow.add_child(eva)
 	pet(follow,selected,Vector2(154,86),1.7)
 	if chosen: icon(follow,"done",Vector2(189,28),0.55)
-	tool("paint",Vector2(1077,545),_paint_pet,PINK)
-	label("Prati me",Vector2(1007,341),210,24)
+	tool("paint",Vector2(952,545),_paint_pet,PINK)
+	var follow_label := label("Prati me",Vector2(1007,341),210,26)
+	for item in [book,follow,follow_label]:
+		item.set_meta("rest_x",item.position.x)
 
 
 func _follow() -> void:
 	Game.remember("buddy","" if selected == Game.companion() else selected)
 	show_page("care")
 	celebrate()
-
-
-func _greet_pet() -> void:
-	if playing: return
-	if not board.get_node("Story").reading:
-		Audio.greeting("name_" + selected)
-	playing = true
-	var heart := icon(board,"heart",Vector2(704,209),1.1)
-	var tw := board.create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	tw.tween_property(heart,"position:y",143,0.52)
-	tw.tween_property(heart,"modulate:a",0,0.38).set_delay(0.16)
-	tw.tween_property(hero,"position:y",154,0.24)
-	tw.chain().tween_property(hero,"position:y",175,0.2)
-	tw.chain().tween_callback(func():
-		heart.queue_free()
-		playing = false
-	)
 
 
 func _paint_pet() -> void:

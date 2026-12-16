@@ -5,6 +5,8 @@ Budzumbora (roze haljina, narandzasta kosa) idu kroz nivo da spasu macu iz kavez
 
 Godot 4.7 · besplatno · bez ikakvih zavisnosti
 
+Dalje ideje za igru su u [planu](PLAN.md).
+
 ## Izgled igre
 
 Na mapi sveta dodirni **IZGLED** u gornjem levom uglu i izaberi sliku.
@@ -19,6 +21,9 @@ Zvezdice se ne troše. U garderobi se biraju i frizura, boja kose, mašna i trag
 U **SELU** dodirni prijatelja da ga nahraniš, okupaš ili odabereš da prati
 Evu. Tu su i album, jaja sa iznenađenjima i radionica. U hranjenju pogledaj sličicu i izaberi
 tri užine po redu. Svih 46 prijatelja ima svoje omiljeno jelo.
+Kad otvoriš kućicu, dodirni glavu, njuškicu ili šapu. Pomazi prijatelja nekoliko puta bez podizanja prsta da zaspi. Dodir ga budi. Možeš i da pratiš tri srca u igri maženja.
+Dok se čuje ime ili priča, prijatelj na dodir odgovara pokretom i bez dodatnih zvukova.
+
 U kupanju dodirni tri fleke, pa isperi mehuriće. Četkom skini listiće i izaberi ukras.
 Svaki prijatelj pamti svoj ukras. Posle sledećeg četkanja možeš da ga promeniš ili ukloniš gumicom.
 Za maženje prati srca prstom ili ih dodiruj jedno po jedno. Kod dodavanja dodirni loptu tri puta, svaki put kad ti je prijatelj vrati. Nema vremenskog ograničenja.

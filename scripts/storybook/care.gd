@@ -229,4 +229,7 @@ func _finish() -> void:
 	host.celebrate()
 	var end := create_tween()
 	end.tween_interval(1.6)
-	end.tween_callback(host.show_page.bind("care"))
+	end.tween_callback(func():
+		host.nap = mode == "heart"
+		host.show_page("care")
+	)
