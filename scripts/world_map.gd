@@ -715,10 +715,10 @@ func _add_dot(index: int) -> void:
 		String(isl.get("biome", "livada")), BiomeArt.PALETTES["livada"])["ground"]
 
 	if Game.storybook:
-		biome_col = Color("e45b96")
+		biome_col = Color("e45b96") if data.kind == "platform" else Color("248d99")
 		if unlocked:
 			for i in 8:
-				var petal := _dot_circle(15, Color("ff94c2"))
+				var petal := _dot_circle(15, Color("ff94c2") if data.kind == "platform" else Color("70ded6"))
 				petal.position = Vector2.UP.rotated(i * PI / 4) * 33
 				dot.add_child(petal)
 	# Senka na tlu.
@@ -784,26 +784,30 @@ func _add_dot(index: int) -> void:
 		dot.add_child(shine)
 
 
-	# Oznaka: kvacica (predjen) / broj (dostupan) / katanac (zakljucan).
-	# "Uskoro" tacke vec imaju "?" pa se preskacu.
-	if not exists:
-		pass
-	elif done:
-		_add_check(dot)
-	elif not unlocked:
-		_add_lock(dot)
-	else:
-		var mark := Label.new()
-		mark.text = str(index + 1)
-		mark.add_theme_font_size_override("font_size", 28)
-		mark.add_theme_color_override("font_color", C_TEXT)
-		mark.add_theme_constant_override("outline_size", 5)
-		mark.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.8))
-		mark.size = Vector2(DOT_R * 2, DOT_R * 2)
-		mark.position = Vector2(-DOT_R, -DOT_R + 5)
-		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		dot.add_child(mark)
+	if exists:
+		var symbol := preload("res://scripts/storybook/level_symbol.gd").new()
+		symbol.name = "LevelSymbol"
+		symbol.jumping = data.kind == "platform"
+		dot.add_child(symbol)
+		var status := Node2D.new()
+		status.position = Vector2(30,-23)
+		dot.add_child(status)
+		status.add_child(_dot_circle(16,Color("fff8ea")))
+		if done:
+			_add_check(status)
+		elif not unlocked:
+			_add_lock(status)
+		else:
+			var mark := Label.new()
+			mark.text = str(index+1)
+			mark.add_theme_font_size_override("font_size",18)
+			mark.add_theme_color_override("font_color",C_TEXT)
+			mark.size = Vector2(32,32)
+			mark.position = -mark.size/2
+			mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			status.add_child(mark)
 
 	var name_label := Label.new()
 	name_label.text = String(data["name"])
@@ -1199,7 +1203,7 @@ func _update_selection() -> void:
 	if not Game.level_exists(_selected):
 		info.text = "Ovaj predeo se pravi..."
 	elif not Game.level_unlocked(_selected):
-		info.text = "Zavrsi prethodni nivo"
+		info.text = "Završi prethodni nivo"
 	else:
 		var b := Game.best_for(_selected)
 		if b.is_empty():
@@ -1224,7 +1228,7 @@ func _enter_level() -> void:
 		return
 
 	if not Game.level_unlocked(_selected):
-		info.text = "Zavrsi prethodni nivo"
+		info.text = "Završi prethodni nivo"
 		Audio.play("hurt")
 		_shake(_dots[_selected])
 		return

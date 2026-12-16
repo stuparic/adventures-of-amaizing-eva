@@ -51,7 +51,7 @@ jobs:
       - name: Provera da su autoload-i uvezeni
         run: |
           godot --headless --quit-after 120 2>&1 | tee /tmp/boot.log || true
-          if grep -qE 'Identifier "(Game|Audio|PauseMgr)" not declared' /tmp/boot.log; then
+          if grep -qE 'Identifier "(Game|Audio|PauseMgr|Pismo)" not declared' /tmp/boot.log; then
             echo "GRESKA: autoload-i nisu uvezeni - igra bi bila mrtva."
             exit 1
           fi

@@ -28,6 +28,7 @@ driver/output_latency.web=85
 
 [autoload]
 
+Pismo="*res://autoload/pismo.gd"
 Game="*res://autoload/game.gd"
 Audio="*res://autoload/audio.gd"
 PauseMgr="*res://autoload/pause_manager.gd"

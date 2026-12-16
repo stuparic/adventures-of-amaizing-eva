@@ -26,6 +26,7 @@ func _ready() -> void:
 	prev = _bar("Previous", "", Vector2(32, -49), 98, PURPLE, func(): nav.visit(nav.island - 1), "left", 98)
 	next = _bar("Next", "", Vector2(-130, -49), 98, PURPLE, func(): nav.visit(nav.island + 1), "right", 98)
 	play_button = _bar("Play", "IGRAJ", Vector2(-185, -96), 370, PINK, nav.play, "play", 82)
+	_bar("School", "ŠKOLICA", Vector2(18, -92), 216, TEAL, _school, "school", 74)
 	play_button.add_theme_font_size_override("font_size", 30)
 	ui.get_node("Header").offset_top = 18
 	ui.get_node("Header").add_theme_color_override("font_color", INK)
@@ -40,6 +41,8 @@ func _bar(id: String, title: String, pos: Vector2, width: int, color: Color,
 		anchor = Control.PRESET_TOP_RIGHT
 	if icon == "play":
 		anchor = Control.PRESET_CENTER_BOTTOM
+	elif icon == "school":
+		anchor = Control.PRESET_BOTTOM_LEFT
 	elif icon in ["left", "right"]:
 		anchor = Control.PRESET_CENTER_LEFT if icon == "left" else Control.PRESET_CENTER_RIGHT
 	b.set_anchors_preset(anchor)
@@ -81,6 +84,14 @@ func _icon(b: Button, kind: String) -> void:
 			for i in 8:
 				b.draw_circle(p + Vector2.UP.rotated(i * PI / 4) * 18, 5, white)
 			b.draw_circle(p, 13, white, false, 9, true)
+		"school":
+			# Olovka: drvo, šiljak i gumica.
+			b.draw_set_transform(p, -PI / 4)
+			b.draw_rect(Rect2(-14, -6, 22, 12), white)
+			b.draw_rect(Rect2(-20, -6, 6, 12), Color("ff9ac4"))
+			b.draw_colored_polygon(PackedVector2Array([Vector2(8, -6), Vector2(19, 0), Vector2(8, 6)]), Color("ffe2b0"))
+			b.draw_colored_polygon(PackedVector2Array([Vector2(15.5, -2), Vector2(19, 0), Vector2(15.5, 2)]), INK)
+			b.draw_set_transform(Vector2.ZERO)
 		"play":
 			b.draw_colored_polygon(PackedVector2Array([p + Vector2(-9,-16), p + Vector2(16,0), p + Vector2(-9,16)]), white)
 		"left", "right":
@@ -230,20 +241,27 @@ func _world() -> void:
 
 
 func _friends() -> void:
-	# Selo pokriva celu mapu, pa je ne crtamo ispod njega.
+	_cover(preload("res://scripts/storybook/village.gd").new())
+	if not Game.greeted and not Audio.is_muted():
+		Game.greeted = true
+		Audio.stop_speech()
+		Audio.greeting("encourage_43")
+
+
+func _school() -> void:
+	_cover(preload("res://scripts/storybook/school.gd").new())
+
+
+## Selo i Školica pokrivaju celu mapu, pa je ne crtamo ispod njih.
+func _cover(screen: Control) -> void:
 	nav.hide()
 	nav.marker.hide()
 	popup = ColorRect.new()
 	popup.color = Color("b2e599")
 	popup.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(popup)
-	var village := preload("res://scripts/storybook/village.gd").new()
-	village.closed.connect(_close)
-	popup.add_child(village)
-	if not Game.greeted and not Audio.is_muted():
-		Game.greeted = true
-		Audio.stop_speech()
-		Audio.greeting("encourage_43")
+	screen.connect("closed", _close)
+	popup.add_child(screen)
 
 
 func _settings() -> void:
@@ -254,6 +272,7 @@ func _settings() -> void:
 		sound.text = "Zvuk isključen" if Audio.is_muted() else "Zvuk uključen"
 		Audio.play("checkpoint")
 	)
+	Pismo.attach(_button(col, "", Vector2(500, 80), PURPLE), "Pismo: ")
 	_button(col, "Rezultati", Vector2(500, 80), PINK).pressed.connect(func():
 		_close()
 		map._menu.show_menu()

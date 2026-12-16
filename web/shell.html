@@ -326,13 +326,13 @@
 </head>
 <body>
 	<canvas id="canvas" tabindex="0">
-		Tvoj browser ne podrzava HTML5 canvas.
+		Tvoj browser ne podržava HTML5 canvas.
 	</canvas>
 
 	<div id="boot">
 		<h1>Evine Avanture</h1>
 		<div id="bar"><div id="fill"></div></div>
-		<p id="boot-msg">Ucitavanje...</p>
+		<p id="boot-msg">Učitavanje...</p>
 	</div>
 
 	<div id="mapctl">
@@ -345,7 +345,7 @@
 		<button id="install-x" aria-label="Zatvori">×</button>
 		<div class="txt">
 			<strong>Za igru bez trake browsera:</strong>
-			<span id="install-how">Dodaj na pocetni ekran</span>
+			<span id="install-how">Dodaj na početni ekran</span>
 		</div>
 	</div>
 
@@ -354,19 +354,72 @@
 			<div class="screen"></div>
 		</div>
 		<h2>Okreni telefon</h2>
-		<p>Igra je lepsa kad je telefon polozen</p>
+		<p>Igra je lepša kad je telefon položen</p>
 	</div>
 
 	<div id="stuck">
-		<p>Ucitavanje traje duze nego obicno.</p>
+		<p>Učitavanje traje duže nego obično.</p>
 		<button id="stuck-btn">Osvezi igru</button>
 	</div>
 
 	<div id="err">
-		<h2>Igra ne moze da se pokrene</h2>
+		<h2>Igra ne može da se pokrene</h2>
 		<code id="err-msg"></code>
 	</div>
 
+	<script>
+	// Pismo za HTML natpise oko igre. Igra javlja izbor preko window.evaScript,
+	// a izbor se pamti da bi i učitavanje sledeći put bilo na istom pismu.
+	(function () {
+		const LAT = 'abcčćdđefghijklmnoprsštuvzž';
+		const CYR = 'абцчћдђефгхијклмнопрсштувзж';
+		const PAIRS = { 'lj': 'љ', 'nj': 'њ', 'dž': 'џ' };
+		const originals = new Map();
+		let cyrillic = false;
+		try { cyrillic = localStorage.getItem('evaPismo') === '1'; } catch (e) {}
+
+		function toCyrillic(text) {
+			let out = '';
+			for (let i = 0; i < text.length; i++) {
+				const pair = text.substr(i, 2);
+				let letter = PAIRS[pair.toLowerCase()] ? pair : text[i];
+				const lower = letter.toLowerCase();
+				let mapped = PAIRS[lower] || (LAT.indexOf(lower) >= 0 ? CYR[LAT.indexOf(lower)] : letter);
+				out += letter !== lower ? mapped.toUpperCase() : mapped;
+				i += letter.length - 1;
+			}
+			return out;
+		}
+
+		function apply() {
+			['boot', 'install', 'rotate', 'stuck', 'err', 'mapctl'].forEach(function (id) {
+				const root = document.getElementById(id);
+				if (!root) return;
+				const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+				for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+					if (node.parentNode.id === 'err-msg' || !node.nodeValue.trim()) continue;
+					// Statički HTML je na latinici; promenljive natpise upisuje evaSetText.
+					if (!originals.has(node)) originals.set(node, node.nodeValue);
+					node.nodeValue = window.evaText(originals.get(node));
+				}
+			});
+		}
+
+		window.evaText = function (text) { return cyrillic ? toCyrillic(text) : text; };
+		window.evaSetText = function (element, text) {
+			element.textContent = window.evaText(text);
+			if (element.firstChild) originals.set(element.firstChild, text);
+		};
+		window.evaScript = function (value) {
+			if (cyrillic === !!value) return;
+			cyrillic = !!value;
+			try { localStorage.setItem('evaPismo', cyrillic ? '1' : '0'); } catch (e) {}
+			apply();
+		};
+		if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
+		else apply();
+	})();
+	</script>
 	<script src="$GODOT_URL"></script>
 	<script>
 	(function () {
@@ -412,9 +465,9 @@
 				if (total > 0) {
 					const pct = Math.min(100, (current / total) * 100);
 					fill.style.width = pct + '%';
-					bootMsg.textContent = 'Ucitavanje... ' + Math.floor(pct) + '%';
+					window.evaSetText(bootMsg, 'Učitavanje... ' + Math.floor(pct) + '%');
 				} else {
-					bootMsg.textContent = 'Ucitavanje...';
+					window.evaSetText(bootMsg, 'Učitavanje...');
 				}
 			},
 		}).then(function () {
@@ -691,9 +744,9 @@
 		if (isTouch && !standalone) {
 			const box = document.getElementById('install');
 			const how = document.getElementById('install-how');
-			how.textContent = isIOS
+			window.evaSetText(how, isIOS
 				? 'Podeli (\u2191) \u2192 "Dodaj na po\u010Detni ekran"'
-				: 'Meni (\u22EE) \u2192 "Dodaj na po\u010Detni ekran"';
+				: 'Meni (\u22EE) \u2192 "Dodaj na po\u010Detni ekran"');
 			setTimeout(function () { box.classList.add('show'); }, 2600);
 			document.getElementById('install-x').addEventListener('click', function () {
 				box.classList.remove('show');

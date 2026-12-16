@@ -480,6 +480,16 @@ func _load_mode() -> void:
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_SFX), _muted)
 
 
+## Kratak iskaz koji prekida prethodni, za slova i brojeve u Školici.
+func say(key: String) -> void:
+	if _muted:
+		return
+	var stream := _load_friend_voice(key, false)
+	if stream:
+		_voice_friend.stop()
+		_play_speech(stream)
+
+
 func greeting(key: String) -> void:
 	if not _muted and not speaking():
 		var stream := _load_friend_voice(key, false)

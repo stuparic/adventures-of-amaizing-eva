@@ -36,6 +36,26 @@ U pastelnoj verziji zadaci su kraći i Eva zadržava poslednje srce.
 Provera sela se pokreće komandom
 `godot --headless --path . tools/test_village.tscn --fixed-fps 60`.
 
+### Školica i pismo
+
+Na mapi nivoi sa skakanjem imaju ružičasti cvet i ikonicu skoka sa platforme na platformu.
+Mini-igre imaju tirkizni cvet i deo slagalice. Broj nivoa, katanac ili kvačica su u malom krugu pored ikonice.
+
+Dugme **ŠKOLICA** dole levo na mapi je uvek otvoreno i ne utiče na napredak.
+- **Složi ime**: Eva čuje ime prijatelja i dodiruje označeno slovo. LJ, NJ i DŽ su jedno slovo.
+  Imena idu od kratkih (EVA, PUF) do dužih (BODLJKO, PAHULJICA).
+- **Prebroj**: Eva dodiruje sličice da ih izbroji, pa bira isti broj. Svaka runda ima više sličica, do deset.
+
+Brojanje izgovara brojeve, a složeno ime se čuje celo. Glasovi su generisani tatinim glasom
+istim modelom kao priče, u `audio/narration/broj_*.ogg` i `name_eva.ogg`.
+Slova za sada nemaju glas. Kad se doda `audio/narration/slovo_<ključ>.ogg` (ključevi su u `SOUNDS` u `school.gd`),
+dodir slova ga izgovara bez izmene koda.
+
+Pismo se menja u **Podešavanjima** ili dugmetom gore desno u Školici. Ceo tekst u igri i
+poruke na veb stranici prelaze na ćirilicu ili latinicu, a izbor se pamti u `user://pismo.cfg`.
+Tekst u kodu ostaje na latinici. `autoload/pismo.gd` ga preslovljava pri prikazu.
+Provera: `godot --headless --fixed-fps 60 tools/test_school.tscn` (menja sačuvano pismo, pa je pokreni u kopiji projekta).
+
 ### Priče u selu
 
 Dodirni spasenog prijatelja da čuješ njegovo ime. I mladunci iz jajeta imaju glas.
