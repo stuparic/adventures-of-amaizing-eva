@@ -18,6 +18,8 @@ Udahnuo sam i zapevao prvi stih. Onda sam zatvorio kljun. U tišini se začulo k
 
 Eva je ustala i podigla ruke. Kad ih raširi, pevam ja. Kad ih spusti, pevaju svi ostali. I znaš ko je najviše vežbao svoj deo? Puž. Sačekao je da svi utihnu, pa je glasno zagrizao list salate. Krckanje se čulo do poslednje grane.
 
+Eva mu je ponudila još jedan list. Za svaki slučaj, ako budemo morali da ponovimo pesmu. Puž ga je smotao i poneo pod miškom.
+
 Sad mi se vratilo sećanje. Reči su bile, dobro jutro, polje rosom posuto! Ali više volim da ostavim tu malu rupu u pesmi. Hajde, ovog puta je popuni ti. Dobro jutro, sunce žuto!
 
 Čim se priča završila, Eva je podigla jastuk. Ispod njega je bila jedna bela tufna. Otkotrljala se pravo do tebe! Šta misliš, kome ćemo sutra dati jastuk? Možda imaš i ti neku priču za nas. Neka bude i sasvim mala, koliko jedna tufna. Eva i ja ćemo sesti jedno kraj drugog i slušati te, sve do poslednje reči.

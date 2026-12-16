@@ -6,7 +6,7 @@ extends "res://scripts/levels/oblaci_2.gd"
 ## Nasledjuje oblaci_2 - logika je identicna, menja se tema i tezina.
 func _setup() -> void:
 	# Pre super(): super() zove set_total_steps(rounds).
-	rounds = 5
+	rounds = 4 if Game.storybook else 5
 	first_len = 3
 	super()
 	friend_kind = "zmajcic"

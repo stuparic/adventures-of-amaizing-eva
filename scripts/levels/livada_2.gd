@@ -69,7 +69,8 @@ func _setup() -> void:
 	var pick: Array = SHAPES[rng.randi_range(0, SHAPES.size() - 1)]
 	if Game.storybook:
 		task_text = "Dodirni zvezdicu koja sija!"
-		pick = [Vector2(0,80),Vector2(-98,-20),Vector2(-62,-89),Vector2(0,-49),Vector2(62,-89),Vector2(98,-20)]
+		pick = [Vector2(0,96),Vector2(-66,35),Vector2(-106,-24),Vector2(-64,-89),
+			Vector2(0,-49),Vector2(64,-89),Vector2(106,-24),Vector2(66,35)]
 	_shape.clear()
 	for v in pick:
 		_shape.append(v as Vector2)

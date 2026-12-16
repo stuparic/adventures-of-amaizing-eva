@@ -20,6 +20,8 @@ Onda se pojavio ljubičasti oblak. Iza njega ružičasta traka. Na vrhu brežulj
 
 Gledale smo kako se senka mog drveta pruža sve do klupe. Na ćebetu su se ocrtala dva šiljata pera sa moje glave. Eva im je prstima dodala još dva.
 
+Pomakla sam jedno pero. Eva je savila jedan prst. Na ćebetu se pojavio zeka sa krivim ušima.
+
 Sad znam kako se budi dan. Prvo ti, sasvim polako, vrati sve boje. A onda ti na nos spusti jedan topao zrak. Taman na vreme da jedna mala sova zatvori oči.
 
 Mesec je još malo ćutao. Onda je na nebu zasijala jedna tačkica. Pa druga. Pa treća. Zvezde su htele da čuju priču još jednom! Eva je prstom nacrtala krug u vazduhu i poslala im poljubac. Sad je vaš red, rekla je. I cele te noći, ako bi neko pogledao kroz prozor, video bi kako zvezde trepću i pričaju jedna drugoj našu priču.

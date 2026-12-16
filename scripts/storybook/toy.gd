@@ -32,6 +32,41 @@ func _draw() -> void:
 			for s in [-1,1]:
 				oval(Vector2(10*s,0),Vector2(15,26),tint,s*0.69)
 			sparkle(Vector2(-12,-10),6)
+		"root":
+			oval(Vector2(0,5),Vector2(13,23),Color("ff9039"),0.38)
+			for i in 3:
+				oval(Vector2(6+9*i,-20),Vector2(5,11),Color("54af64"),(i-1)*0.7)
+				oval(Vector2(-6+i*4,14-i*10),Vector2(6,1.5),Color("cf5e37"),0.38)
+		"leaf":
+			for s in [-1,1]:
+				oval(Vector2(s*12,-3),Vector2(12,24),Color("56b567"),0.6*s)
+				draw_line(Vector2(0,21),Vector2(16*s,-10),Color("c8e683"),3,true)
+		"berry":
+			for s in [-1,1]:
+				oval(Vector2(10*s,-19),Vector2(12,5),Color("58b968"),s*-0.55)
+			for p in [Vector2(-11,-3),Vector2(11,-3),Vector2(0,13)]:
+				dot(p,13,Color("8058bd"))
+				dot(p-Vector2(4,4),3,CREAM)
+		"grain":
+			oval(Vector2(0,-3),Vector2(25,14),Color("c27352"))
+			for i in 7: dot(Vector2(i*6-18,-6-i%2*6),6,GOLD)
+			oval(Vector2(0,9),Vector2(25,14),Color("5cbedd"))
+			oval(Vector2(0,5),Vector2(24,7),Color("90e7eb"))
+		"fish":
+			for s in [-1, 1]:
+				oval(Vector2(22, 7*s), Vector2(8, 13), Color("498bd9"), s * -0.6)
+			oval(Vector2(-5, 0), Vector2(24, 18), Color("52cde2"))
+			oval(Vector2(5, 5), Vector2(9, 6), Color("498bd9"), 0.35)
+			dot(Vector2(-16, -3), 4, INK)
+			dot(Vector2(-17, -4), 1.5, CREAM)
+			oval(Vector2(-13, 5), Vector2(4, 2), ROSE)
+		"tree":
+			box(Rect2(-6, 3, 12, 27), 5, Color("ad6c53"))
+			for s in [-1, 1]:
+				dot(Vector2(12*s, -3), 17, Color("51ae78"))
+			dot(Vector2(0, -14), 18, Color("80ce72"))
+			for pos in [Vector2(-14, 0), Vector2(1, -18), Vector2(13, -4)]:
+				dot(pos, 4, Color("ef465b"))
 		"apple":
 			for s in [-1,1]: oval(Vector2(8*s,2),Vector2(17,22),Color("f45b79"),s*0.25)
 			oval(Vector2(9,-22),Vector2(13,6), Color("68b876"),-0.5)

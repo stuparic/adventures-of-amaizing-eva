@@ -20,6 +20,8 @@ Na platnu se pojavila njena šaka. Dva prsta su hodala kao dve male noge. Idu, i
 
 Prsti su pokušali da je preskoče. Onda da je zaobiđu. Na kraju su se popeli na vrh, legli i pokrili se belim krajem mog repa. Iz Evinih usta začulo se smešno hrkanje.
 
+Jedna devojčica u prvom redu odmah je šapnula drugoj da pazi da ne probudi prste. Eva je jedva zadržala smeh.
+
 Publika je pljeskala. A moj rep? Od radosti je skočio pravo uvis! I tako je na kraju predstave planina postala sveća, a dva umorna putnika su je zajedno ugasila jednim dugim dahom.
 
 Čim se priča završila, Eva je podigla jastuk. Ispod njega je bila jedna bela tufna. Otkotrljala se pravo do tebe! Šta misliš, kome ćemo sutra dati jastuk? Možda imaš i ti neku priču za nas. Neka bude i sasvim mala, koliko jedna tufna. Eva i ja ćemo sesti jedno kraj drugog i slušati te, sve do poslednje reči.

@@ -34,9 +34,6 @@ func _setup() -> void:
 	friend_kind = "vevericaB"
 	biome = "slatkisi"
 	task_text = "Koliko ima bombona ukupno?"
-	if Game.storybook:
-		rounds = 3
-		_choices.assign([2, 3, 4])
 	set_total_steps(rounds)
 	_rng.randomize()
 
@@ -176,7 +173,7 @@ func _draw_candies(parent: Node2D, n: int) -> void:
 func _on_pick(index: int) -> void:
 	if _choices[index] != _sum:
 		shake(_buttons[index])
-		hint(_buttons[_choices.find(_sum)])
+		help_after_miss(_buttons[_choices.find(_sum)])
 		return
 
 	busy = true

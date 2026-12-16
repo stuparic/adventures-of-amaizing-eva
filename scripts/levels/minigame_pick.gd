@@ -55,6 +55,8 @@ func _input(event: InputEvent) -> void:
 	var pos := Vector2.ZERO
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
+		if mb.device == InputEvent.DEVICE_ID_EMULATION:
+			return
 		if not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
 			return
 		pos = mb.position

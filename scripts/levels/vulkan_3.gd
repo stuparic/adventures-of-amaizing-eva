@@ -5,7 +5,7 @@ extends "res://scripts/levels/oblaci_2.gd"
 ## Vulkan je bio jedino ostrvo bez mini-igre.
 func _setup() -> void:
 	# Pre super(): super() zove set_total_steps(rounds).
-	rounds = 4
+	rounds = 3 if Game.storybook else 4
 	first_len = 2
 	super()
 	friend_kind = "feniks"

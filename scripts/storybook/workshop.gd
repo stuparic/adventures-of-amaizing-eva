@@ -1,13 +1,13 @@
 extends "res://scripts/storybook/art.gd"
 
-const PALETTE := ["ed5385","ffac45","53bd88","599eef","a477d5"]
+const PALETTE := ["ed5385","ffac45","53bd88","599eef","a477d5","ffda53","53ddd3","945a54"]
 var village: Control
 var mode: String
 var marks: Array = []
 var color := 0
 var drawing := false
 var coloring := false
-var wings := [-1,-1,-1,-1,-1,-1,-1,-1]
+var wings := []
 var touch_id := -1
 var heading: Label
 var paper: Control
@@ -29,8 +29,9 @@ func setup(host: Control, activity: String) -> void:
 	paper.size = SHEET.size
 	village.board.add_child(paper)
 	paper.gui_input.connect(_touch)
-	for i in PALETTE.size():
-		var b: Button = village.button("color"+str(i),Vector2(315+i*142,548),pick.bind(i),Color(PALETTE[i]),Vector2(121,92))
+	var count := PALETTE.size() if mode == "paint" else 5
+	for i in count:
+		var b: Button = village.button("color"+str(i),Vector2(201+i*112 if mode == "paint" else 315+i*142,548),pick.bind(i),Color(PALETTE[i]),Vector2(99 if mode == "paint" else 121,92))
 		b.pivot_offset = b.size/2
 		swatches.append(b)
 		if mode == "garden":
@@ -41,8 +42,8 @@ func setup(host: Control, activity: String) -> void:
 			village.icon(b,"done",b.size/2,0.78)
 	pick(0,false)
 	if mode == "paint":
-		village.tool("paint",Vector2(1102,281),_toggle_coloring,Color("8155a8"))
-		wings = Game.home.get("wings", wings).duplicate()
+		village.tool("back",Vector2(77,281),_turn_sheet.bind(-1))
+		village.tool("next",Vector2(1123,281),_toggle_coloring)
 	if mode == "garden":
 		garden = Game.home.get("garden",garden).duplicate()
 		pots = Game.home.get("pots",pots).duplicate()
@@ -59,19 +60,63 @@ func pick(i: int, sound := true) -> void:
 		else: Audio.play("star")
 
 
-func _toggle_coloring() -> void:
-	coloring = not coloring
-	heading.text = "Oboji leptira" if coloring else "Crtaj prstom"
+const TITLES := ["Crtaj prstom","Oboji leptira","Oboji ribicu","Oboji cvet"]
+const SAVES := ["","wings","fish_colors","petals"]
+var page := 0
+var regions: Array[Rect2] = []
+
+
+# Svako polje koristi isti centar i poluprečnike za crtanje i dodir.
+func _region(x: float, y: float, rx: float, ry: float) -> void:
+	regions.append(Rect2(x,y,rx,ry))
+
+
+func _turn_sheet(direction: int) -> void:
+	page = posmod(page + direction,TITLES.size())
+	coloring = page != 0
+	heading.text = TITLES[page]
 	drawing = false
 	touch_id = -1
+	regions.clear()
+	if page == 1:
+		for i in 8:
+			regions.append(Rect2(_wing_center(i),_wing_size(i)))
+	elif page == 2:
+		_region(800,233,87,67)
+		_region(800,347,87,67)
+		_region(583,187,95,59)
+		_region(583,391,95,59)
+		_region(558,289,204,115)
+		_region(666,289,53,81)
+		_region(558,289,44,74)
+		_region(309,223,32,32)
+		_region(244,305,40,40)
+		_region(217,190,28,28)
+	elif page == 3:
+		for i in 8:
+			var p := Vector2(600,290)+Vector2.UP.rotated(i*PI/4)*109
+			_region(p.x,p.y,53,53)
+		_region(600,290,71,71)
+		for x in [314,886]:
+			_region(x,258,76,47)
+			_region(x,364,58,39)
+	if coloring:
+		wings = Game.home.get(SAVES[page],[]).duplicate()
+		if wings.size() != regions.size():
+			wings.resize(regions.size())
+			wings.fill(-1)
 	Audio.play("star")
 	queue_redraw()
+
+
+func _toggle_coloring() -> void:
+	_turn_sheet(1)
 
 
 func reset() -> void:
 	if coloring:
 		wings.fill(-1)
-		Game.remember("wings",wings)
+		Game.remember(SAVES[page],wings)
 	elif mode == "paint" and not marks.is_empty():
 		marks.pop_back()
 	elif mode == "garden":
@@ -125,7 +170,7 @@ func stamp(p: Vector2) -> void:
 				if section < 0: return
 				var first: bool = wings[section] == -1
 				wings[section] = color
-				Game.remember("wings",wings)
+				Game.remember(SAVES[page],wings)
 				if first and not wings.has(-1): village.celebrate()
 				queue_redraw()
 				Audio.play("star")
@@ -168,17 +213,32 @@ func _wing_size(i: int) -> Vector2:
 
 
 func _wing_index(p: Vector2) -> int:
-	for i in range(7,-1,-1):
-		if ((p-_wing_center(i))/_wing_size(i)).length() <= 1: return i
+	for i in range(regions.size()-1,-1,-1):
+		var region := regions[i]
+		if ((p-region.position)/region.size).length() <= 1: return i
 	return -1
 
 
-func _butterfly() -> void:
-	for i in 8:
-		var c := _wing_center(i)
-		var size := _wing_size(i)
-		oval(c,size,Color("89669a"))
-		oval(c,size-Vector2.ONE*5,Color("fffefe") if wings[i]<0 else Color(PALETTE[wings[i]]))
+func _picture() -> void:
+	for i in regions.size():
+		var r := regions[i]
+		oval(r.position,r.size,Color("89669a"))
+		oval(r.position,r.size-Vector2.ONE*5,Color("fffefe") if wings[i]<0 else Color(PALETTE[wings[i]]))
+	if page == 2:
+		dot(Vector2(440,264),18,INK)
+		dot(Vector2(435,258),6,Color.WHITE)
+		oval(Vector2(455,305),Vector2(22,12),Color("ff9eab"))
+		draw_arc(Vector2(397,296),18,0.1,PI-0.1,20,INK,5,true)
+		for i in range(7,10):
+			dot(regions[i].position-Vector2(10,10),6,Color("abdaee"))
+		return
+	if page == 3:
+		face(Vector2(600,291),36)
+		for x in [314,886]:
+			sparkle(Vector2(x,170),22,GOLD)
+			face(Vector2(x,260),22)
+			face(Vector2(x,365),18)
+		return
 	for s in [-1,1]:
 		draw_line(Vector2(600,221),Vector2(600+s*32,168),INK,6,true)
 		dot(Vector2(600+s*32,168),10,ROSE)
@@ -192,7 +252,7 @@ func _draw() -> void:
 		"paint":
 			_box(SHEET,CREAM,36)
 			if coloring:
-				_butterfly()
+				_picture()
 				return
 			for mark in marks:
 				var col := Color(PALETTE[mark.color])

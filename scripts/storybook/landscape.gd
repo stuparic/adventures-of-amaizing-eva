@@ -6,6 +6,7 @@ var tint := Color("9be5c7")
 var material_kind := "ground"
 var variant := 0
 var castle := false
+var landmark := ""
 
 
 func _draw() -> void:
@@ -115,7 +116,9 @@ func _island() -> void:
 			flower(p, rng.randf_range(5, 11), ROSE if i % 2 == 0 else CREAM)
 		else:
 			oval(p, Vector2(9, 4), Color("ffffff60"), -0.35)
-	if castle:
+	if landmark:
+		_landmark(Vector2(0,-107))
+	elif castle:
 		_rainbow(Vector2(r.x * 0.18, -r.y * 0.56), 96)
 		_castle(Vector2(-r.x * 0.11, -r.y * 0.23))
 	else:
@@ -125,6 +128,46 @@ func _island() -> void:
 		var p := Vector2(cos(a), sin(a)) * r * 0.8
 		var colors := ["ff9dc6", "79d7ba", "b9a0f4", "ffbd91"]
 		_tree(p, rng.randf_range(21, 39), Color(colors[(variant + i) % 4]))
+
+
+func _landmark(p: Vector2) -> void:
+	match landmark:
+		"med":
+			for s in [-1,1]:
+				flower(p+Vector2(s*114,26),39,ROSE)
+			for i in 5:
+				oval(p+Vector2(0,50-i*23),Vector2(89-3*i*i,25),Color("e69b48"))
+				oval(p+Vector2(0,44-i*23),Vector2(85-3*i*i,20),GOLD)
+			dot(p+Vector2(0,28),23,INK)
+			flower(p+Vector2(33,-37),19,CREAM)
+		"lokvanj":
+			oval(p,Vector2(174,68),Color("9fecf2"))
+			oval(p,Vector2(161,58),Color("55bacc"))
+			for i in 3:
+				var pad := p+Vector2((i-1)*99,21 if i%2==0 else -19)
+				oval(pad,Vector2(48,23),Color("77da86"))
+				for j in range(-2,3):
+					oval(pad+Vector2(j*11,-18+abs(j)*4),Vector2(11,23),CREAM if j%2==0 else ROSE,j*0.56)
+				dot(pad,9,GOLD)
+		"duga":
+			_rainbow(p+Vector2(0,46),155)
+			_cloud(p+Vector2(0,36),42)
+		"biser":
+			oval(p+Vector2(0,35),Vector2(126,36),Color("81dde2"))
+			for j in range(-3,4):
+				var a := j*0.43
+				oval(p+Vector2(0,31)+Vector2.UP.rotated(a)*60,Vector2(27,54),ROSE if j%2 else Color("ffb49a"),a)
+			oval(p+Vector2(0,37),Vector2(89,22),Color("c070a5"))
+			dot(p,44,Color("ebe0ff"))
+			dot(p+Vector2(-6,-7),36,CREAM)
+			face(p,19)
+			sparkle(p+Vector2(33,-36),22)
+		"noc":
+			dot(p,84,GOLD)
+			dot(p+Vector2(35,-27),71,tint)
+			_cloud(p+Vector2(28,48),40)
+			for i in 5:
+				sparkle(p+Vector2((i-2)*68,-73+54*(i%2)),16+i*2,GOLD if i%2 else CREAM)
 
 
 func _platform() -> void:
@@ -139,6 +182,18 @@ func _platform() -> void:
 		"wood": top = Color("ffabc6"); base = Color("b67c73")
 		"jungle": top = Color("95df7e"); base = Color("96765f")
 		"lava_rock": top = Color("a98bae"); base = Color("645176")
+		"honey": top = Color("ffe899"); base = Color("ec9543")
+		"lily": top = Color("a8ed7b"); base = Color("48af87")
+		"cloud": top = Color("fffaff"); base = Color("aea1ec")
+		"fluff": top = Color("ffdeee"); base = Color("d88cbf")
+		"coral": top = Color("ffecac"); base = Color("f58a8a")
+	if material_kind in ["cloud","fluff"]:
+		for x in range(14,int(w)-8,23):
+			dot(Vector2(x,h-9),14,base)
+			dot(Vector2(x,h-11),12,base.lightened(0.24))
+	elif material_kind == "lily":
+		oval(Vector2(w*0.5,h-4),Vector2(w*0.46,9),base.darkened(0.15))
+		flower(Vector2(w*0.18,-5),11,ROSE)
 	var box := StyleBoxFlat.new()
 	box.set_corner_radius_all(7)
 	box.bg_color = base.darkened(0.18)

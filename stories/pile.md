@@ -20,6 +20,8 @@ Svojim kljunom napravim čitavu krivudavu liniju po ljusci. Odgurnem je leđima.
 
 A nebo? Bilo je toliko veliko da mi se zavrtelo u glavi dok gledam gde mu je kraj!
 
+Pogledam svoje noge. Napravim prvi korak, pa drugi. Treći se završio na Evinom dlanu, gde je bilo toplo kao pod maminim krilom.
+
 Eva je sačuvala jednu polovinu ljuske. U nju je stavila malo zemlje i posejala travu. Tako sada moja prva soba ima zelenu kosu. A ona mala rupica, moj prvi prozor, još se vidi sa strane.
 
 Čim se priča završila, Eva je podigla jastuk. Ispod njega je bila jedna bela tufna. Otkotrljala se pravo do tebe! Šta misliš, kome ćemo sutra dati jastuk? Možda imaš i ti neku priču za nas. Neka bude i sasvim mala, koliko jedna tufna. Eva i ja ćemo sesti jedno kraj drugog i slušati te, sve do poslednje reči.

@@ -75,6 +75,8 @@ func _ready() -> void:
 	_wire_ui()
 
 	var intro := intro_text()
+	if Game.storybook:
+		intro = "Idi desno do ivice!\nSPACE za skok"
 	if $TouchControls.visible:
 		intro = intro.replace("SPACE", "↑")
 	_hud.show_banner(intro, Color(0.2, 0.35, 0.6), 2.5, true)
@@ -200,6 +202,11 @@ func _build_world() -> void:
 	if _friend_pos != Vector2.ZERO:
 		var f := FriendScene.instantiate()
 		f.position = _friend_pos
+		if Game.storybook:
+			# I silazak sa platforme neposredno iznad prijatelja računa se kao spasavanje.
+			var rescue := RectangleShape2D.new()
+			rescue.size = Vector2(70, 104)
+			f.get_node("Shape").shape = rescue
 		f.set("kind", _friend_kind)
 		add_child(f)
 
@@ -478,6 +485,8 @@ func _spawn_actors() -> void:
 	add_child(_bud)
 	_bud.follow(_eva)
 	if Game.storybook:
+		_eva.jump_help = preload("res://scripts/storybook/jump_help.gd").new()
+		_eva.jump_help.setup(_platforms)
 		Game.Style.dress(_eva, Game.outfit, true)
 		Game.Style.dress(_bud, "fairy")
 		if not Game.companion().is_empty():
@@ -564,13 +573,13 @@ func _on_won() -> void:
 	_level_over = true
 	$TouchControls.hide()
 	Game.stop_timer()
-	Game.mark_completed(Game.current_level, Game.stars_collected, Game.elapsed_seconds())
+	var finale := Game.mark_completed(Game.current_level, Game.stars_collected, Game.elapsed_seconds())
 	Game.save_progress()
 
 	await get_tree().create_timer(1.2).timeout
 
 	# Cela igra predjena? Ide zavrsni video umesto obicnog win ekrana.
-	if Game.all_completed():
+	if finale:
 		while Audio.speaking():
 			await get_tree().process_frame
 		Audio.stop_music()

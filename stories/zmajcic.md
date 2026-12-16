@@ -20,6 +20,8 @@ Pokušajte da pevate kao Bambus, predložila je Eva. Stao sam ispred svih. Prvi 
 
 Otpevao sam tri note. Veliki zmajevi su ih ponovili šapatom. Iza lišća su se javila još tri glasića. Mama ptica je dovela svoje mališane na koncert.
 
+Jedno ptiče se toliko trudilo da peva tiho da mu se na kraju kljun otvorio u ogromno zevanje. Za njim smo zevnuli svi, redom.
+
 Te večeri nije se pomerila nijedna šišarka. Jedino je dirigentova palica polako pala na travu. I on je zaspao.
 
 Eto šta smo čuli kad je Eva otvorila kutiju! Napolju je kiša već prestala. Sa krova je kapnula još samo jedna kap. Pa još jedna. Eva se nasmejala i ostavila poklopac malo otvoren. Neka uđe i taj zvuk, rekla je. Koji bi zvuk ti sačuvala za neki kišni dan? Ja ću čuvati onaj kad se nas dvoje zajedno smejemo.

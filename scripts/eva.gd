@@ -26,6 +26,8 @@ const TABLET_MAX_SHORT_SIDE := 780.0
 const MIN_VIEW_HEIGHT := 248.0
 const TouchControls := preload("res://scripts/touch_controls.gd")
 var touch: TouchControls
+const JumpHelp := preload("res://scripts/storybook/jump_help.gd")
+var jump_help: JumpHelp
 var _jump_held := false
 var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
@@ -155,6 +157,10 @@ func _physics_process(delta: float) -> void:
 	_tick_timers(delta)
 	_apply_gravity(delta)
 	_handle_horizontal(delta)
+	if jump_help:
+		jump_help.update(self, _facing)
+		if touch:
+			touch.show_jump_hint(jump_help.edge)
 	_handle_jump()
 
 	_was_on_floor = is_on_floor()
@@ -197,6 +203,9 @@ func _apply_gravity(delta: float) -> void:
 	var g := _base_gravity * _gc("PLAYER_GRAVITY_SCALE")
 
 	# LEBDENJE: dok drzi skok i pada, spusta se kao na padobranu.
+	if jump_help and jump_help.guiding:
+		velocity.y += g * delta
+		return
 	if power == "glide" and velocity.y > 0.0 and _jump_held:
 		velocity.y = minf(velocity.y + _base_gravity * GLIDE_GRAVITY * delta, 110.0)
 		return
@@ -241,6 +250,8 @@ func _handle_jump() -> void:
 
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
 		velocity.y = _gc("PLAYER_JUMP_VELOCITY")
+		if jump_help:
+			jump_help.launch(self, _facing, _base_gravity * _gc("PLAYER_GRAVITY_SCALE"))
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
 		_squash(0.7, 1.3)
@@ -249,6 +260,9 @@ func _handle_jump() -> void:
 		return
 
 	# DUPLI SKOK: u vazduhu, ako je moc dostupna i jos ima skokova.
+	if jump_help and jump_help.guiding:
+		_jump_buffer_timer = 0.0
+		return
 	if power == "double_jump" and _jump_buffer_timer > 0.0 and _air_jumps > 0:
 		velocity.y = _gc("PLAYER_JUMP_VELOCITY") * 0.88
 		_jump_buffer_timer = 0.0
@@ -304,7 +318,8 @@ func hurt() -> void:
 	_sfx("hurt")
 
 	# Odbacivanje unazad - jasan feedback bez gubitka pozicije.
-	velocity = Vector2(-_facing * 140.0, -220.0)
+	if not jump_help:
+		velocity = Vector2(-_facing * 140.0, -220.0)
 
 	if g != null and int(g.hearts) <= 0:
 		_die()
@@ -379,6 +394,8 @@ func _die() -> void:
 
 
 func revive_at(pos: Vector2) -> void:
+	if jump_help:
+		jump_help.guiding = false
 	_jump_started = false
 	_is_dead = false
 	velocity = Vector2.ZERO

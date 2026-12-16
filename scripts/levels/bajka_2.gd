@@ -55,7 +55,6 @@ func _setup() -> void:
 	biome = "bajka"
 	task_text = "Šta počinje ovim slovom?"
 	if Game.storybook:
-		rounds = 3
 		task_text = "Nađi istu sliku!"
 	set_total_steps(rounds)
 	_rng.randomize()
@@ -97,7 +96,7 @@ func _ready() -> void:
 
 
 func _fit() -> void:
-	fit_stage(_stage, Vector2(SLOT_STEP * 3.0 + 140.0, 700.0), 110.0)
+	fit_stage(_stage, Vector2(SLOT_STEP * (4.0 if Game.storybook else 3.0) + 140.0, 700.0), 110.0)
 
 
 func _next_round() -> void:
@@ -124,7 +123,8 @@ func _next_round() -> void:
 	# Dva pogresna odgovora - ne smeju poceti istim glasom.
 	var wrong: Array[String] = []
 	var guard := 0
-	while wrong.size() < 2 and guard < 100:
+	var distractors := 3 if Game.storybook else 2
+	while wrong.size() < distractors and guard < 100:
 		guard += 1
 		var cand: String = ALL_PICS[_rng.randi_range(0, ALL_PICS.size() - 1)]
 		if cand == correct or wrong.has(cand):
@@ -139,7 +139,8 @@ func _next_round() -> void:
 			continue
 		wrong.append(cand)
 
-	var picks: Array[String] = [correct, wrong[0], wrong[1]]
+	var picks: Array[String] = [correct]
+	picks.append_array(wrong)
 	# Promesaj da tacan nije uvek prvi.
 	for i in range(picks.size() - 1, 0, -1):
 		var j := _rng.randi_range(0, i)
@@ -148,7 +149,7 @@ func _next_round() -> void:
 		picks[j] = t2
 	_want = picks.find(correct)
 
-	var x0 := -SLOT_STEP
+	var x0 := -SLOT_STEP * (picks.size()-1) * 0.5
 	for i in picks.size():
 		var it := Node2D.new()
 		it.position = Vector2(x0 + float(i) * SLOT_STEP, 60.0)
@@ -182,6 +183,30 @@ func _next_round() -> void:
 
 ## Slicice - svaka je prepoznatljiva silueta u par poligona.
 func _draw_pic(p: Node2D, kind: String) -> void:
+	if Game.storybook:
+		var icon: Node2D
+		match kind:
+			"medved":
+				var bear := preload("res://scripts/storybook/pet.gd").new()
+				bear.kind = "medvedic"
+				bear.scale = Vector2.ONE * 4.0
+				icon = bear
+			"zvezda", "cvet":
+				var item := Game.Style.Trinket.new()
+				item.kind = "star" if kind == "zvezda" else "flower"
+				item.scale = Vector2.ONE * (8.0 if kind == "zvezda" else 4.0)
+				item.position.y = -8 if kind == "zvezda" else -36
+				icon = item
+			_:
+				var toy := preload("res://scripts/storybook/toy.gd").new()
+				toy.kind = {"jabuka":"apple", "riba":"fish", "sunce":"day",
+					"kuca":"home", "lopta":"ball", "drvo":"tree"}[kind]
+				toy.scale = Vector2.ONE * (0.82 if kind == "kuca" else 2.2)
+				toy.position.y = 12 if kind == "kuca" else -10
+				icon = toy
+		p.add_child(icon)
+		icon.set_process(false)
+		return
 	var r := PIC_R
 	match kind:
 		"jabuka":
@@ -284,7 +309,7 @@ func _draw_pic(p: Node2D, kind: String) -> void:
 func _on_pick(index: int) -> void:
 	if index != _want:
 		shake(_items[index])
-		hint(_items[_want])
+		help_after_miss(_items[_want])
 		return
 
 	busy = true

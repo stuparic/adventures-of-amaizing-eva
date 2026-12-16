@@ -35,7 +35,7 @@ func _ready() -> void:
 		if not stream:
 			continue
 		var duration := stream.get_length()
-		check(duration >= 270 and duration <= 330, key+" trajanje "+str(duration))
+		check(duration >= 180 and duration <= 270, key+" trajanje "+str(duration))
 		total += duration
 		check(FileAccess.get_file_as_string("res://stories/%s.md"%key).contains("Eva"),key+" tekst")
 	village._visit("maca")

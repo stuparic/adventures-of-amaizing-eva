@@ -17,24 +17,34 @@ Za princezu, jednoroga, vilu i sirenu potrebno je 3, 8, 14 i 22 zvezdice.
 Zvezdice se ne troše. U garderobi se biraju i frizura, boja kose, mašna i trag.
 
 U **SELU** dodirni prijatelja da ga nahraniš, okupaš ili odabereš da prati
-Evu. Tu su i album, jaja sa iznenađenjima i radionica. Bašta i boje leptira
-ostaju sačuvane. Crtež, torta i ogrlica počinju iznova pri sledećoj poseti.
+Evu. Tu su i album, jaja sa iznenađenjima i radionica. U hranjenju pogledaj sličicu i izaberi
+tri užine po redu. Svih 46 prijatelja ima svoje omiljeno jelo. Strelice u radionici menjaju slobodno crtanje, leptira,
+ribicu i cvet. Bašta i svaka obojena slika ostaju sačuvane. Crtež, torta i ogrlica počinju iznova pri sledećoj poseti.
 U pastelnoj verziji zadaci su kraći i Eva zadržava poslednje srce.
 Provera sela se pokreće komandom
 `godot --headless --path . tools/test_village.tscn --fixed-fps 60`.
 
 ### Priče u selu
 
-Dodirni prijatelja pa knjigu **Priča**. Isti taster pauzira i nastavlja
+Dodirni spasenog prijatelja da čuješ njegovo ime. I mladunci iz jajeta imaju glas.
+Dugme **Priča** pokreće priču u trajanju od oko tri minuta. Isti taster pauzira i nastavlja
 slušanje. Po povratku kod prijatelja igra pamti mesto sve dok je otvorena.
 Dugme **Ispočetka** vraća priču na početak. Kada je zvuk isključen,
 **Uključi zvuk** uključuje zvuk igre i pokreće priču.
 
 Tekstovi su u `stories/<ključ>.md`, a sintetizovan glas u
-`stories/audio/<ključ>.ogg`. Godot ih tokom razvoja čita sa diska.
+`stories/audio/<ključ>.ogg`. Za varijantu B koristi se OmniVoice BF16 preko MLX Audio, sa tri snimljena ohrabrenja kao uzorkom glasa (40, 43 i 34). Godot čita gotove snimke sa diska.
 Veb verzija preuzima po jednu priču na dodir, pa prvo slušanje traži vezu.
 Posle ručnog izvoza za veb pokreni `python3 tools/package_stories.py build/web`.
 Za proveru trajanja i kontrola pokreni `godot --headless --max-fps 60 tools/test_stories.tscn`.
+
+### Težina u slikovnici
+
+Eva zastaje na desnoj ivici. Kada se strelica za skok osvetli, dete može da
+pusti smer i jednim dodirom skoči na sledeću platformu. Smer ulevo prekida pomoć.
+Memorija počinje sa šest parova, a nakon prvog uspeha ima osam.
+Provera svih 23 staze i oba rasporeda karata pokreće se komandom
+`godot --headless --fixed-fps 60 tools/test_balance.tscn`.
 
 ### Izbor izgleda
 
@@ -89,8 +99,12 @@ Pa pritisni **F5** u editoru. Ili direktno iz terminala bez editora:
 
 ## Mapa sveta
 
-Igra ima **33 nivoa na 15 ostrva**. Napredak i najbolji rezultati ostaju
+Igra ima **43 nivoa na 20 ostrva**. Napredak i najbolji rezultati ostaju
 sačuvani i posle zatvaranja igre.
+
+Posle Koralnog rifa slede Medni vrt, Bara lokvanja, Dolina duge, Biserni
+zaliv i Noćno nebo. Na svakom se prvo prelazi staza, a zatim rešava
+zagonetka. Svih deset prijatelja dobija kućicu u selu, nalepnicu i priču.
 
 Cvetna Eva i Zeka Eva prikazuju jedno ostrvo. Dodirni **IGRAJ** za nastavak
 ili izaberi otključani nivo jednim dodirom. Strelice i prevlačenje levo ili
@@ -131,7 +145,7 @@ Pozicije tacaka na mapi su `map_pos` u istoj tabeli.
 
 Kad prebacis aplikaciju, minimizujes prozor ili zakljucas telefon:
 igra se **pauzira** i zvuk se **utisa** (meko, 0.12s). Kad se vratis,
-nastavlja gde je stala i zvuk se vraca.
+na telefonu dodirni **Nastavi** da se igra i zvuk vrate.
 
 Bitno na telefonu — Eva ne moze da padne u rupu dok se ne gleda.
 
@@ -228,8 +242,7 @@ Nivo trenutno ide od x=0 do x=2220, u tri dela sa sve vecim rupama.
 
 ### Zvuk
 
-Cvetna Eva i Zeka Eva koriste 15 instrumentalnih tema, po jednu za svako
-ostrvo. Pri ulasku u nivo muzika se nastavlja, a pri izboru drugog ostrva
+Cvetna Eva i Zeka Eva koriste 15 instrumentalnih tema na 20 ostrva. Pri ulasku u nivo muzika se nastavlja, a pri izboru drugog ostrva
 prelaz traje 0,85 sekundi. Klasičan izgled koristi stare snimke.
 
 Gotovi OGG fajlovi su u `audio/storybook/`. Za igranje nisu potrebni Python
@@ -283,7 +296,7 @@ Sat starta u `reset_run()` i staje u `stop_timer()` kad spasi macu. `R` restartu
 ### Govor posle spasavanja
 
 Kada Eva spasi prijatelja, muzika se utiša i čuje se kratka pohvala na srpskom.
-U `audio/narration/` su 33 poruke za spasavanje, 10 ohrabrenja i pozdrav na mapi.
+U `audio/narration/` su 43 poruke za spasavanje, 46 imena, 10 ohrabrenja, pozdrav, četiri poruke za hranjenje, poruka za jaje i dve za završnu proslavu.
 Snimci rade bez interneta. Brojevi 34–43 prate redosled iz [scenarija](Scenario-za-snimanje.md).
 Lični snimci imaju prednost. Za opštu pohvalu koja važi za sve nivoe koristi
 `audio/voice_win.wav` (može i `.ogg` ili `.mp3`). Za pojedinačna imena vidi sledeći odeljak.
@@ -321,7 +334,7 @@ ffmpeg -f avfoundation -i ":default" -t 4 -ac 1 -ar 44100 -c:a pcm_s16le audio/v
 ### Glas po prijatelju: "Bravo Eva! Oslobodila si macu Carlija!"
 
 Osim jednog opsteg glasa (gore), igra ume da pusti **snimak za svakog
-prijatelja posebno**, sa njegovim imenom. Ima ih 33.
+prijatelja posebno**, sa njegovim imenom. Ima ih 43. Svih 43 čestitki snimio je Evin tata. [Drugo snimanje](Scenario-za-snimanje-2.md) uključuje i imena. Za koalu, sovu, robota i rakića ostali su isečci iz prvog snimanja.
 
 Snima se alatom koji te vodi kroz sve recenice:
 
@@ -331,7 +344,7 @@ python3 tools/snimi_glas.py
 
 Alat ispisuje recenicu, ti pritisnes ENTER i govoris. Posle svake mozes da
 poslusas (`p`) i ponovis (`r`), preskocis (`d`) ili prekines (`q` — sto je
-snimljeno ostaje). Traje oko 10 minuta za svih 34 (33 prijatelja + jedna
+snimljeno ostaje). Traje oko 10 minuta za svih 44 (43 prijatelja + jedna
 opsta rezerva).
 
 Snimci idu u `audio/voice/<vrsta>.wav`, npr. `audio/voice/maca.wav`.

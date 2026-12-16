@@ -30,6 +30,7 @@ var _is_web := OS.has_feature("web")
 var _fade_tween: Tween = null
 var _overlay: CanvasLayer
 var _label: Label
+var _tap_to_resume := false
 
 
 func _ready() -> void:
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_master_bus = AudioServer.get_bus_index("Master")
 	_saved_volume_db = AudioServer.get_bus_volume_db(_master_bus)
 
+	_tap_to_resume = DisplayServer.is_touchscreen_available()
 	_build_overlay()
 
 	if _is_web:
@@ -69,6 +71,19 @@ func _build_overlay() -> void:
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(_label)
+	if _tap_to_resume:
+		_label.text = "Pauza"
+		var resume := Button.new()
+		resume.text = "Nastavi"
+		resume.add_theme_font_size_override("font_size",36)
+		Game.Style.button(resume,Color("188378"))
+		_overlay.add_child(resume)
+		resume.set_anchors_preset(Control.PRESET_CENTER)
+		resume.offset_left = -160
+		resume.offset_right = 160
+		resume.offset_top = 55
+		resume.offset_bottom = 153
+		resume.pressed.connect(resume_game)
 
 
 ## JS hook: upisuje 1/0 u window.evaHidden na svaku promenu vidljivosti.
@@ -78,14 +93,19 @@ func _install_web_hook() -> void:
 		window.evaHidden = document.hidden ? 1 : 0;
 		if (!window.evaVisHooked) {
 			window.evaVisHooked = 1;
+			// Safari može da zamrzne celu igru pre sledećeg frejma.
 			document.addEventListener('visibilitychange', function () {
+				if (document.hidden) window.evaWasHidden = 1;
 				window.evaHidden = document.hidden ? 1 : 0;
 			});
 			// iOS Safari ne salje uvek visibilitychange pri prebacivanju -
 			// pagehide/blur su rezerva.
-			window.addEventListener('pagehide', function () { window.evaHidden = 1; });
+			window.addEventListener('pagehide', function () { window.evaHidden = window.evaWasHidden = 1; });
 			window.addEventListener('blur', function () { window.evaHidden = 1; });
 			window.addEventListener('focus', function () {
+				window.evaHidden = document.hidden ? 1 : 0;
+			});
+			window.addEventListener('pageshow', function () {
 				window.evaHidden = document.hidden ? 1 : 0;
 			});
 		}
@@ -104,10 +124,17 @@ func _process(delta: float) -> void:
 
 	if get_tree() == null:
 		return
-	var hidden := int(JavaScriptBridge.eval("window.evaHidden || 0;", true)) == 1
+	var state := int(JavaScriptBridge.eval("""
+		(function () {
+			const state = window.evaHidden ? 1 : (window.evaWasHidden ? 2 : 0);
+			window.evaWasHidden = 0;
+			return state;
+		})()
+	""",true))
+	var hidden := state == 1 or (state == 2 and _tap_to_resume)
 	if hidden and not _paused_by_us:
 		pause_game()
-	elif not hidden and _paused_by_us:
+	elif not hidden and _paused_by_us and not _tap_to_resume:
 		resume_game()
 
 
@@ -116,10 +143,10 @@ func _notification(what: int) -> void:
 	if not is_inside_tree():
 		return
 	match what:
-		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 			pause_game()
-		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN:
-			resume_game()
+		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN:
+			if not _tap_to_resume: resume_game()
 
 
 func pause_game() -> void:
@@ -152,6 +179,8 @@ func resume_game() -> void:
 	if not _paused_by_us:
 		return
 	_paused_by_us = false
+	if _is_web and _tap_to_resume:
+		JavaScriptBridge.eval("window.evaWasHidden = 0; window.evaHidden = document.hidden ? 1 : 0;",true)
 
 	var tree := get_tree()
 	if tree == null:

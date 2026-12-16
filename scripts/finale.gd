@@ -7,7 +7,7 @@ extends Node2D
 ## Sest scena, oko 40 sekundi ukupno:
 ##   1. "BRAVO EVA!" - naslov ulece
 ##   2. Eva i Budzumbora dolaze sa strane
-##   3. Svih 14 prijatelja slecu jedan po jedan i masu
+##   3. Svi prijatelji slecu jedan po jedan i masu
 ##   4. Zajednicka fotografija - svi poskakuju
 ##   5. Vatromet i konfeti
 ##   6. "HVALA!" i dugme za mapu
@@ -18,24 +18,6 @@ extends Node2D
 const FriendScene := preload("res://scenes/friend.tscn")
 const EvaScene := preload("res://scenes/eva.tscn")
 const BudScene := preload("res://scenes/budzumbora.tscn")
-
-## Svi prijatelji po redu nivoa - isti redosled kao u Game.LEVELS.
-## Svi prijatelji, u redu u kom se spasavaju.
-##
-## MORA da prati Game.LEVELS: svaki nivo ima svog prijatelja i finale ih
-## prikazuje sve. Ako se doda nivo a ovo se ne dopuni, novi prijatelj
-## nedostaje na zavrsnoj slici. Provereno testom koji uporedjuje ova dva
-## spiska.
-const ALL_FRIENDS: Array[String] = [
-	"maca", "zeka", "veverica", "delfin", "ptica",
-	"panda", "koala", "kornjaca", "lisica", "sova",
-	"pingvin", "jez", "macak", "kuca",
-	# Drugi red arhipelaga.
-	"hobotnica", "morskikonj", "labud", "zmaj", "slepimis", "krtica",
-	"jelen", "vila", "medvedic", "vevericaB", "vanzemaljac", "robot",
-	"dabar", "vidra", "crvenapanda", "zmajcic", "mornarka", "rakic",
-	"feniks",
-]
 
 var _sky: ColorRect
 var _title: Label
@@ -90,7 +72,7 @@ func _build_labels() -> void:
 	add_child(layer)
 
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 76)
+	_title.add_theme_font_size_override("font_size", 62)
 	_title.add_theme_color_override("font_color", Color(1, 0.94, 0.35))
 	_title.add_theme_color_override("font_outline_color", Color(0.55, 0.2, 0.35))
 	_title.add_theme_constant_override("outline_size", 16)
@@ -98,8 +80,8 @@ func _build_labels() -> void:
 	_title.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_title.offset_left = -600.0
 	_title.offset_right = 600.0
-	_title.offset_top = 40.0
-	_title.offset_bottom = 140.0
+	_title.offset_top = 4.0
+	_title.offset_bottom = 88.0
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title.modulate.a = 0.0
 	layer.add_child(_title)
@@ -113,8 +95,8 @@ func _build_labels() -> void:
 	_subtitle.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_subtitle.offset_left = -600.0
 	_subtitle.offset_right = 600.0
-	_subtitle.offset_top = 132.0
-	_subtitle.offset_bottom = 190.0
+	_subtitle.offset_top = 90.0
+	_subtitle.offset_bottom = 138.0
 	_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_subtitle.modulate.a = 0.0
 	layer.add_child(_subtitle)
@@ -181,18 +163,18 @@ func _run() -> void:
 
 	# 3) PRIJATELJI SLECU JEDAN PO JEDAN
 	_subtitle.text = "Svi su slobodni!"
-	var n := ALL_FRIENDS.size()
+	var n := Game.level_count()
 	for i in n:
 		if _done: return
 		var f := FriendScene.instantiate()
-		f.set("kind", ALL_FRIENDS[i])
+		f.set("kind", Game.LEVELS[i].friend)
 		f.set_deferred("monitoring", false)
-		# Dva reda, da se svih 14 vidi bez gužve.
-		var row := i / 7
-		var col := i % 7
-		var target := Vector2(-180.0 + float(col) * 118.0, -40.0 + float(row) * 150.0)
+		# Četiri reda između naslova i dugmeta za povratak.
+		var row := i / 11
+		var col := i % 11
+		var target := Vector2(-250.0 + float(col) * 79.0, -104.0 + float(row) * 78.0)
 		f.position = target + Vector2(0, -700)     # dolazi odozgo
-		f.scale = Vector2(2.1, 2.1)
+		f.scale = Vector2(1.65, 1.65)
 		_stage.add_child(f)
 		_friends.append(f)
 
@@ -205,7 +187,7 @@ func _run() -> void:
 		drop.tween_property(f, "position", target, 0.5) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		Audio.play("star", 0.2)
-		await get_tree().create_timer(0.24).timeout
+		await get_tree().create_timer(0.14).timeout
 
 	if _done: return
 	await get_tree().create_timer(0.5).timeout
@@ -213,10 +195,11 @@ func _run() -> void:
 
 	# 4) ZAJEDNICKA FOTOGRAFIJA - svi poskakuju
 	_title.text = "SVI ZAJEDNO!"
-	_subtitle.text = "14 prijatelja"
+	_subtitle.text = "%d prijatelja" % n
 	for i in _friends.size():
 		_hop(_friends[i], 16.0, 0.4 + float(i % 3) * 0.06)
 	Audio.play("heart")
+	Audio.greeting("group_photo")
 	await get_tree().create_timer(1.6).timeout
 	if _done: return
 
@@ -247,10 +230,10 @@ func _finish() -> void:
 	_skip_hint.visible = false
 
 	_burst_confetti(Vector2(0, -60), 60)
-	if Game.storybook:
+	Audio.stop_speech()
+	Audio.greeting("final_love")
+	if not Audio.speaking():
 		Audio.play_win_music()
-	else:
-		Audio.play("win")
 	_build_exit_button()
 
 

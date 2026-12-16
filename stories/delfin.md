@@ -8,7 +8,7 @@ Jednog jutra Eva je stigla na plažu u društvu svoje lutke. Nosila je dve zasta
 
 Zamahnuo sam repom. Eva je podigla kolena. Na tri smo jurnuli. Voda mi je klizila niz leđa, a uz obalu su prskale sitne kapi oko Evinih stopala.
 
-Stigao sam prvi. Okrenuo sam se da vidim gde je Eva. Sedela je na pola puta i gledala u svoju sandalu. Pukao joj je kaišić. Kako sad da se trkamo?
+Stigao sam prvi. Okrenuo sam se da vidim gde je Eva. Sedela je na pola puta i gledala u svoju sandalu. Na sandali se pokidao kaišić. Kako sad da se trkamo?
 
 Mogao sam ja da trčim umesto tebe, rekao sam. Pokušao sam da pokažem kako bih to izveo. Ispravio sam se u vodi i mlatarao perajima. Eva se toliko smejala da je pala na leđa u pesak.
 

@@ -42,12 +42,11 @@ platforme, ostrva, mapa sveta — nacrtano je kao `Polygon2D` u kodu.
 
 ## Govor u igri
 
-Evinu avanturu prati glas njenog tate. U igri su 33 snimljene poruke za
-spasavanje prijatelja, 10 ohrabrenja i kratak pozdrav iz tatinog snimka. Originalni neobrađeni snimak i
-odbačeni pokušaji nisu deo igre.
+Evin tata je snimio čestitke za svih 43 spasavanja, imena prijatelja,
+ohrabrenja i poruke za mapu, hranjenje, jaje i završnu proslavu.
+Neobrađeni snimci i odbačeni pokušaji nisu deo igre.
 
 ## Priče prijatelja
 
-Priče su originalni tekstovi za Evu. Glas u njima je sintetizovan lokalno
-uz srpski govorni model Piper Marko i prenos boje glasa iz tatinih snimaka.
-Poruke posle spasavanja ostaju originalni snimci.
+Priče su originalni tekstovi za Evu. Glas je sintetizovan lokalno
+modelom OmniVoice BF16 preko MLX Audio, uz uzorke tatinog glasa.

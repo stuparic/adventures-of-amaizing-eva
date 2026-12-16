@@ -20,6 +20,8 @@ Vetar mi je podigao perje na glavi. Ispred nas je rasla bela gomila. Eva je podi
 
 Izvirila je prvo njena kapa. Onda moj kljun. Na njemu je sedeo mali sneško. Dve grudvice i jedna grančica, sve se samo složilo dok smo se zaustavljali.
 
+Nisam smeo ni da kinem. Eva je prislonila prst na usne, kao da naš sneško upravo spava.
+
 Brzo smo se slikali, pre nego što je naš novi putnik skliznuo. Na sledećoj vožnji Eva je sela pozadi. A ja sam bio napred i pokazivao put.
 
 Jesi li pogodila šta je u korpici? Eva je odmah znala. Pružila je ruku i izvadila našu sliku iz tog dana. Okrenula je sliku i naslonila je na korpicu, da svi mogu lepo da je vide. Onda smo se malo pomerili, da i za tebe bude mesta na ćebetu. Izvoli, uzmi jabuku. A dok grickamo, možeš da nam ispričaš svoju pustolovinu.

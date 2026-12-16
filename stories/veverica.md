@@ -18,6 +18,8 @@ Kad je stiglo proleće, pozvala si me da vidiš nešto čudno. Kraj ljuljaške j
 
 Od tada je prošlo nekoliko rođendana. Danas sam se popela na našu lesku. Na jednoj grani našla sam čitav grozd lešnika. Jedan sam probala. Drugi ti šaljem uz ovo pismo. A znaš li šta sam uradila sa trećim?
 
+Dugo sam ga premetala po šapama. Bio je okrugao, sjajan i baš prave veličine za jednu novu malu tajnu.
+
 Zakopala sam ga sa druge strane ljuljaške. Ovoga puta sam namerno zaboravila gde.
 
 Tu se moje pismo završava. A znaš li šta je stiglo pre nego što je sunce zašlo? Odgovor! Eva je presavila papir na pola. Na jednoj polovini je nacrtala sebe, a na drugoj mene. Kad se papir sklopi, mi se zagrlimo. Otvorim ga, pa ga zatvorim. Još jedan zagrljaj! Sad i ti znaš kako se zagrljaj šalje u pismu.

@@ -63,7 +63,7 @@ func _ready() -> void:
 			var body := level.get_node("Friend/Visual/Body")
 			check((body.get_child(0) is Pet) == Game.storybook, data.id + " izgled prijatelja")
 			if Game.storybook:
-				check(data.friend in ["maca", "veverica", "zeka"] or Pet.COATS.has(data.friend), data.id)
+				check(data.friend in ["maca", "veverica", "zeka"] or Pet.COATS.has(data.friend) or data.friend in Pet.KINDS, data.id)
 			for child in level.get_children():
 				if child is Animal:
 					var visual := child.get_node("Visual")

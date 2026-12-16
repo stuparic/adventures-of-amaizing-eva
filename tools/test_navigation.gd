@@ -51,9 +51,9 @@ func _ready() -> void:
 	await click(world.get_node("UI/Svet"))
 	await frames(4)
 	var grid := nav.menu.popup.find_children("*", "GridContainer", true, false)[0] as GridContainer
-	check(grid.get_child_count() == 15, "Broj ostrva")
-	await click(grid.get_child(14))
-	check(nav.island == 14 and not nav.menu.blocked(), "Direktan izbor")
+	check(grid.get_child_count() == Game.island_count(), "Broj ostrva")
+	await click(grid.get_child(-1))
+	check(nav.island == Game.island_count()-1 and not nav.menu.blocked(), "Direktan izbor")
 	await click(world.get_node("UI/Friends"))
 	check(nav.menu.blocked(), "Kolekcija")
 	check(not nav.is_visible_in_tree() and not nav.marker.visible, "Selo skriva mapu")

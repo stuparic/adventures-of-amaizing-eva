@@ -1,9 +1,6 @@
-extends "res://scripts/storybook/art.gd"
+extends "res://scripts/storybook/island_friend.gd"
 
-var kind := "maca"
 var baby := false
-var sleepy := false
-var waving := false
 var _next_pose := 2.0
 
 
@@ -33,6 +30,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if kind in KINDS:
+		_draw_islander()
+		return
 	if COATS.has(kind):
 		_plush()
 		if baby:
@@ -103,6 +103,9 @@ const DARK := Color("554464")
 func _plush() -> void:
 	var fur := Color(COATS[kind])
 	var shade := fur.lerp(INK, 0.26)
+	if kind in ["delfin","morskikonj","labud","kornjaca"]:
+		_swimmer(fur,shade)
+		return
 	_back(fur, shade)
 	_body(fur, shade)
 	_head(fur, shade)
@@ -130,10 +133,6 @@ func _back(fur: Color, shade: Color) -> void:
 			if kind == "vevericaB":
 				dot(Vector2(13, -4), 7, fur)
 				draw_arc(Vector2(13, -4), 4, -PI, 1.6, 24, CREAM, 1.8, true)
-		"kornjaca":
-			oval(Vector2(0, 5), Vector2(14, 10), Color("388c85"))
-			for s in [-1, 1]:
-				dot(Vector2(s * 9, 5), 4, Color("6abc8a"))
 		"feniks":
 			for i in 5:
 				oval(Vector2(9 + i, 10 - i * 3), Vector2(3, 9), GOLD if i % 2 else fur, 0.9)
@@ -143,16 +142,6 @@ func _back(fur: Color, shade: Color) -> void:
 				for i in 3:
 					oval(Vector2(s * (14 - i * 2), 1 + i * 3), Vector2(3.6, 8 - i), wing, s * 0.65)
 					oval(Vector2(s * (14 - i * 2), 1 + i * 3), Vector2(2.5, 6 - i), wing.lightened(0.36), s * 0.65)
-		"delfin", "morskikonj":
-			draw_arc(Vector2(8, 7), 6, 0.1, PI, 24, fur, 5, true)
-			if kind == "delfin":
-				for s in [-1, 1]:
-					oval(Vector2(14 + 3 * s, 5), Vector2(5, 2.4), fur, s * -0.6)
-			else:
-				draw_arc(Vector2(10, 7), 4, -1.6, 0.6, 18, fur, 3, true)
-				dot(Vector2(10, 5), 2, fur)
-				for y in [-11, -6, -1, 4]:
-					dot(Vector2(-10, y), 4, Color("ff885a"))
 
 
 func _body(fur: Color, shade: Color) -> void:
@@ -173,16 +162,15 @@ func _body(fur: Color, shade: Color) -> void:
 	if kind == "vila": coat = ROSE
 	if kind == "mornarka": coat = Color("54cfc2")
 	if kind == "panda": coat = DARK
-	if kind == "kornjaca": coat = GOLD
 	oval(Vector2(0, 6), Vector2(9, 9.4), coat.lerp(INK, 0.25))
 	oval(Vector2(0, 5.6), Vector2(8.5, 9), coat)
 	oval(Vector2(0, 8), Vector2(5.7, 5.6), coat.lightened(0.68))
 	for s in [-1, 1]:
 		if kind == "mornarka":
 			oval(Vector2(s * 3, 15), Vector2(5, 2.1), coat, -s * 0.5)
-		elif kind not in ["morskikonj", "delfin"]:
+		else:
 			oval(Vector2(s * 5, 13), Vector2(3.8, 2.6), GOLD if kind in BIRDS else coat)
-		var wing := kind in BIRDS or kind == "delfin"
+		var wing := kind in BIRDS
 		oval(Vector2(s * 11, 4) if waving and s == 1 else Vector2(s * 8, 7), Vector2(2.9, 5 if wing else 3.5), shade if wing else coat, s * (-0.57 if wing else 0.6))
 	if kind == "vidra":
 		oval(Vector2(0, 9), Vector2(5, 3.8), Color("ffacd2"))
@@ -226,9 +214,9 @@ func _head(fur: Color, shade: Color) -> void:
 				draw_line(Vector2(s * 4, -10), tip, shade, 1.5, true)
 				dot(tip, 2.6, ROSE)
 				if kind == "robot": dot(Vector2(s * 12, -3), 3.6, GOLD)
-	if kind in ["ptica", "feniks", "delfin", "morskikonj"]:
+	if kind in ["ptica", "feniks"]:
 		oval(Vector2(-2, -13), Vector2(2.9, 5.2), shade, -0.64)
-		if kind != "delfin": oval(Vector2(2, -13), Vector2(2, 4), GOLD, 0.52)
+		oval(Vector2(2, -13), Vector2(2, 4), GOLD, 0.52)
 	var center := Vector2(0, -3 if kind != "rakic" else 1)
 	oval(center, Vector2(13, 10.6), shade)
 	oval(center + Vector2.UP * 0.6, Vector2(12.65, 10.15), fur)
@@ -237,10 +225,6 @@ func _head(fur: Color, shade: Color) -> void:
 			oval(Vector2(s * 6, -11), Vector2(7.4, 3.6), hair, s * 0.37)
 		flower(Vector2(9, -10), 4.3, ROSE)
 	if kind == "robot": oval(center, Vector2(11.6, 8), Color("433a60"))
-	if kind == "morskikonj":
-		for x in [-5, 0, 5]:
-			oval(Vector2(x, -14), Vector2(2.3, 4.6), Color("ff8255"), x * 0.09)
-			dot(Vector2(x * 1.3, -17), 1.6, GOLD)
 	if kind == "macak":
 		for x in [-4, 0, 4]:
 			oval(Vector2(x, -11), Vector2(1.1, 2.6), shade, -x * 0.05)
@@ -259,7 +243,7 @@ func _expression(fur: Color) -> void:
 				oval(eye, Vector2(4, 5.2), DARK, -s * 0.59)
 			"kuca":
 				if s == -1: dot(eye, 5, Color("ae6753"))
-			"jelen", "zmaj", "zmajcic", "delfin":
+			"jelen", "zmaj", "zmajcic":
 				dot(Vector2(s * 8, -8), 1.2, CREAM)
 				dot(Vector2(s * 5, -10), 0.8, CREAM)
 		oval(eye + Vector2(3 * s, 3.6), Vector2(2.4, 1.4), Color("ff95a6"))
@@ -274,11 +258,8 @@ func _expression(fur: Color) -> void:
 	if kind in BIRDS:
 		oval(Vector2(0, -0.4), Vector2(3, 1.8), Color("ef8748"))
 		oval(Vector2(0, -1), Vector2(3, 1.3), GOLD)
-	elif kind in MAGIC or kind in ["hobotnica", "rakic", "kornjaca", "delfin"]:
+	elif kind in MAGIC or kind in ["hobotnica", "rakic"]:
 		draw_arc(Vector2(0, y + 2), 2.1, 0.14, PI - 0.14, 14, CREAM if kind == "robot" else INK, 0.85, true)
-	elif kind == "morskikonj":
-		oval(Vector2(0, 1.3), Vector2(4.2, 3.1), Color("ffe4a3"))
-		oval(Vector2(0, 1.3), Vector2(2, 1.5), Color("e47b59"))
 	elif kind in ["zmaj", "zmajcic"]:
 		oval(Vector2(0, 1), Vector2(6, 3.7), fur.lightened(0.55))
 		for s in [-1, 1]: dot(Vector2(s * 2, 0), 0.65, INK)
@@ -292,3 +273,72 @@ func _expression(fur: Color) -> void:
 		for s in [-1, 1]:
 			draw_arc(Vector2(s * 1.28, 0.25), 1.3, 0, PI, 12, INK, 0.6, true)
 		oval(Vector2(0, -1), Vector2(1.8, 2.5 if kind == "koala" else 1.2), ROSE if kind == "krtica" else INK)
+
+
+# Vodeni prijatelji se vide iz profila, sa sopstvenom siluetom i pokretom.
+func _profile_eye(at: Vector2) -> void:
+	if sleepy:
+		draw_arc(at,2,0.15,PI-0.15,14,INK,0.9,true)
+	else:
+		oval(at,Vector2(2.45,3),INK)
+		dot(at-Vector2(0.7,1),1.0,Color.WHITE)
+		dot(at+Vector2(0.7,1.1),0.5,CREAM)
+	oval(at+Vector2(2,3.6),Vector2(2.5,1.3),Color("ff95a6"))
+
+
+func _swimmer(fur: Color, shade: Color) -> void:
+	var lift := -3 if waving else 0
+	match kind:
+		"delfin":
+			oval(Vector2(3,-8),Vector2(3.6,7.3),shade,0.7)
+			oval(Vector2(7,2),Vector2(9,4),fur,0.53)
+			for s in [-1,1]:
+				oval(Vector2(15+s*3,6+lift),Vector2(5.4,2.5),shade,-s*0.64)
+			oval(Vector2(-3,-1),Vector2(13,10),fur,0.27)
+			oval(Vector2(-4,5),Vector2(10,4),Color("d5fbff"),0.23)
+			oval(Vector2(-14,2),Vector2(6.8,3),fur)
+			oval(Vector2(-14,3.1),Vector2(6.3,1.9),Color("d5fbff"))
+			draw_arc(Vector2(-14,-1),4.1,0.5,2.55,18,INK,0.65,true)
+			oval(Vector2(2,6),Vector2(3.2,6.5),shade,-0.65+lift*0.24)
+			_profile_eye(Vector2(-8,-2.2))
+			oval(Vector2(-8,-8),Vector2(3.4,1.3),Color("b7edff"),-0.25)
+		"morskikonj":
+			draw_arc(Vector2(5,10),5.8,0,PI,28,fur,3.8,true)
+			draw_arc(Vector2(7,10),3.8,-PI,0,18,fur,3.6,true)
+			dot(Vector2(3.2,10),1.8,fur)
+			for i in 3:
+				oval(Vector2(6,1+i*3),Vector2(6,2.5),Color("ff8768"),(i-1)*0.47)
+				dot(Vector2(6-i,-10+i*4),3.6,Color("ff8768"))
+			oval(Vector2(-1,4),Vector2(6.8,9.2),fur,0.35)
+			oval(Vector2(-3,4),Vector2(4.4,6),Color("ffe9ab"))
+			for i in 3: oval(Vector2(-3,2+i*2),Vector2(3.3,0.42),fur)
+			for x in [-6,-2,2]:
+				oval(Vector2(x,-14),Vector2(2,4.2),Color("ff8768"),x*0.08)
+				dot(Vector2(x,-18),1.3,GOLD)
+			oval(Vector2(-3,-7),Vector2(9.3,8.5),fur)
+			oval(Vector2(-12,-4),Vector2(6.2,2.4),fur,-0.34)
+			oval(Vector2(-16,-2.5),Vector2(1.8,3.2),Color("f28556"),-0.34)
+			_profile_eye(Vector2(-6,-7))
+		"labud":
+			oval(Vector2(12,4),Vector2(8,3.8),Color("e7dbf1"),-0.6)
+			oval(Vector2(2,7),Vector2(14,7.8),Color("e7dbf1"))
+			oval(Vector2(2,6),Vector2(13.6,7),fur)
+			oval(Vector2(-7,0),Vector2(4,10),fur,-0.22)
+			for i in 3:
+				oval(Vector2(5,4+i*2+lift),Vector2(8-i,2.8),Color("e8e2fa"),-0.36)
+				oval(Vector2(5,3+i*2+lift),Vector2(8-i,2.5),fur,-0.36)
+			oval(Vector2(-8,-7),Vector2(8.5,8),fur)
+			oval(Vector2(-16,-4),Vector2(5,2.2),Color("ff994b"),-0.2)
+			_profile_eye(Vector2(-10,-7))
+			flower(Vector2(-3,-13),3.9,ROSE)
+		"kornjaca":
+			for x in [-3,10]:
+				oval(Vector2(x,10),Vector2(3.6,4.6),fur,0.24)
+			oval(Vector2(4,1),Vector2(13,11.5),Color("398679"))
+			for p in [Vector2(4,-5),Vector2(-2,1),Vector2(10,1)]:
+				dot(p,4.3,Color("81cd80"))
+			oval(Vector2(4,6),Vector2(14.2,2.7),GOLD)
+			oval(Vector2(-10,0),Vector2(9.4,8.3),fur)
+			draw_arc(Vector2(-15,2),2,0.2,PI-0.2,14,INK,0.75,true)
+			_profile_eye(Vector2(-12,-2))
+			flower(Vector2(-6,-7),3.2,ROSE)

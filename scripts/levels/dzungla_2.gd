@@ -1,34 +1,11 @@
 extends MinigameBase
 ## NIVO 7 — "Nađi parove" (Divlja džungla)
 ##
-## Klasican memori: 12 karata = 6 parova plodova dzungle. Dete otvara
-## dve karte; ako se poklapaju, ostaju otvorene.
-##
-## Prilagodjeno petogodisnjaku:
-##  - samo 6 parova (ne 8+), u mrezi 4x3
-##  - motivi su OBLIKOM razliciti, ne samo bojom (banana je duga, ananas
-##    je siljat) - dete koje mesa boje ih ipak razlikuje
-##  - pogresan par se vraca posle 0.9s, bez kazne i bez brojanja poteza
-##  - nema tajmera koji pritiska
-##  - vec pogodjeni par se ne moze ponovo kliknuti
-##
-## Eva spasava koalu Snenu.
+## Prvi susret u slikovnici ima šest parova, ponovna igra osam.
+## Svaki prijatelj ima drugačiju siluetu. Posle četiri uzastopna
+## promašaja kratko označimo jedan par, bez gubitka napretka.
+const FRIENDS := ["zeka", "hobotnica", "panda", "ptica", "delfin", "lisica", "robot", "jelen"]
 
-## Koliko parova. 6 parova = 12 karata.
-##
-## Osam parova u mrezi 4x4.
-##
-## Islo je 6 parova (4x3), ali je Eva to resavala bez muke. Osam parova
-## trazi pravo pamcenje: sa 16 karata dete mora da drzi u glavi gde je
-## sta, dok se 12 karata moglo "prevrnuti" i sistematski.
-##
-## Cetvrti red staje bez smanjivanja mreze, ali samo ako je karta NISKA.
-## Mereno (fizickih px na 390px telefonu, cilj 55):
-##   220x150 u 4x3 -> 67.0px  (staro)
-##   220x150 u 4x4 -> 55.4px  skala pada na 0.83, mreza se skuplja
-##   210x110 u 4x4 -> 64.0px  skala 1.0, karta ostaje krupna
-## Visina je ogranicenje jer je bazni viewport samo 620px, pa je karta
-## siroka a niska: sirina je ono cime prst gadja.
 var pairs := 8
 const COLS := 4
 var rows := 4
@@ -93,9 +70,9 @@ func _setup() -> void:
 	friend_kind = "koala"
 	biome = "dzungla"
 	task_text = "Nađi dva ista! Dodirni kartu."
-	if Game.storybook:
-		pairs = 4
-		rows = 2
+	if Game.storybook and not Game.level_completed(Game.current_level):
+		pairs = 6
+		rows = 3
 	set_total_steps(pairs)
 
 
@@ -192,7 +169,7 @@ func _fit_grid() -> void:
 			TOP_RESERVE * 0.5)
 
 
-## Napravi 12 karata: svaki motiv dva puta, pa promesaj.
+## Napravi špil: svaki motiv dva puta, pa promesaj.
 func _build_cards() -> void:
 	# SLUCAJAN raspored pri svakom pokretanju.
 	#
@@ -208,7 +185,7 @@ func _build_cards() -> void:
 		deck.append(i)
 		deck.append(i)
 
-	# Fisher-Yates sa fiksnim semenom.
+	# Fisher-Yates.
 	for i in range(deck.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
 		var t := deck[i]
@@ -312,7 +289,8 @@ func _on_miss(a: int, b: int) -> void:
 	if not is_inside_tree():
 		return
 	_misses += 1
-	if Game.storybook and _misses >= 2:
+	if Game.storybook and _misses >= 4:
+		_misses = 0
 		for card in _cards:
 			if not card.done and card.motif == _cards[a].motif:
 				hint(card.node)
@@ -363,8 +341,16 @@ func _glow(card: Node2D) -> void:
 
 ## --- Crtanje karata ---
 
-## Zadnja strana: tamnozelena sa listom - motiv dzungle.
+## Sve zatvorene karte u jednom špilu imaju isti znak.
 func _draw_back(parent: Node2D) -> void:
+	if Game.storybook:
+		_rounded(parent, CARD_W/2, CARD_H/2, Color("fff9ef"))
+		_rounded(parent, CARD_W/2-5, CARD_H/2-5, Color("7957ab"))
+		_rounded(parent, CARD_W/2-9, CARD_H/2-9, Color("9871c9"))
+		var star := Game.Style.Trinket.new()
+		star.scale = Vector2.ONE * 4.2
+		parent.add_child(star)
+		return
 	# Pozadina nivoa je zelena (dzungla), pa zadnja strana NE sme biti
 	# zelena - na snimku su se karte stapale sa pozadinom. Toplo drvo
 	# sa svetlim obodom se jasno izdvaja.
@@ -392,6 +378,15 @@ func _draw_back(parent: Node2D) -> void:
 func _draw_front(parent: Node2D, motif: int) -> void:
 	_rounded(parent, CARD_W * 0.5, CARD_H * 0.5, Color(0.85, 0.78, 0.62))
 	_rounded(parent, CARD_W * 0.5 - 7.0, CARD_H * 0.5 - 7.0, Color(1, 0.98, 0.92))
+
+	if Game.storybook:
+		var pet := preload("res://scripts/storybook/pet.gd").new()
+		pet.kind = FRIENDS[motif]
+		pet.scale = Vector2.ONE * 2.1
+		pet.position.y = 6
+		pet.set_process(false)
+		parent.add_child(pet)
+		return
 
 	# Motivi su crtani u kvadratu ~128px. Skaliraj po MANJOJ dimenziji
 	# karte - karta je siroka a niska, pa bi skaliranje po sirini

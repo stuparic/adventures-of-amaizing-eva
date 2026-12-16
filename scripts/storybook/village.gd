@@ -9,8 +9,18 @@ const Workshop := preload("res://scripts/storybook/workshop.gd")
 const PINK := Color("c84a83")
 const TEAL := Color("207e89")
 const PLUM := Color("8155a8")
-const WATER := ["pahuljica","delfin","morskikonj","mornarka","rakic","hobotnica","vidra","labud","pingvin"]
+const WATER := ["kit","skoljka","zabica","pahuljica","delfin","morskikonj","mornarka","rakic","hobotnica","vidra","labud","pingvin"]
 const FRIENDS := {
+	"pcela": ["Pčela Zuja", "Na nožicama nosim zlatan prah sa cvetova!"],
+	"leptir": ["Leptir Šara", "Moja krila imaju iste šare sa obe strane."],
+	"zabica": ["Žabica Skoka", "Mogu da pevam i dok sedim na listu!"],
+	"puzic": ["Pužić Spirko", "Gde god da krenem, kućica je sa mnom."],
+	"jagnje": ["Jagnje Vunica", "Moja kovrdžava vuna greje me i kad duva vetar."],
+	"jednorog": ["Jednorog Luna", "Kad potrčim, za mnom ostane šarena staza!"],
+	"kit": ["Kit Talas", "Pevam drugarima čak i kad su daleko u moru."],
+	"skoljka": ["Školjka Bisera", "U svojoj kućici krijem sjajni biser."],
+	"oblak": ["Oblačić Puf", "U meni stanu hiljade sićušnih kapi!"],
+	"danica": ["Zvezda Danica", "Zatreperim kad mi Eva mahne pred spavanje."],
 	"maca": ["Maca Čarli", "Kad me maziš iza ušiju, predem. Prrr!"],
 	"zeka": ["Zeka Baki", "Dugim ušima čujem i kad šušne list!"],
 	"veverica": ["Veverica Rila", "Sakrila sam lešnik. Gde li je sad?"],
@@ -58,6 +68,8 @@ var hero: Node2D
 var playing := false
 var party: Node2D
 var album_page := 0
+var egg_announced := false
+var meal_hint_given := false
 
 
 func _ready() -> void:
@@ -156,6 +168,7 @@ func show_page(which: String) -> void:
 	match mode:
 		"village": _village()
 		"care": _care()
+		"meal": _meal()
 		"album": _album()
 		"gift": _gift()
 		_:
@@ -165,7 +178,10 @@ func show_page(which: String) -> void:
 
 
 func back() -> void:
-	if mode == "village":
+	Audio.stop_speech()
+	if mode == "meal":
+		show_page("care")
+	elif mode == "village":
 		closed.emit()
 	else:
 		show_page("village")
@@ -207,6 +223,14 @@ func _village() -> void:
 		if key not in friends and Game.completed_count() >= i*3:
 			var egg := button("egg",Vector2([952,433,797][i],431),_hatch.bind(key),Color.TRANSPARENT)
 			_bob(icon(egg,"egg",egg.size/2,1.15,colors[i]))
+			if not egg_announced:
+				var prompt := egg.create_tween()
+				prompt.tween_interval(4.5)
+				prompt.tween_callback(func():
+					if not Audio.speaking():
+						egg_announced = true
+						Audio.greeting("egg")
+				)
 			break
 	if friends.is_empty():
 		label("Dodirni jaje!",Vector2(951,358),340,29)
@@ -250,6 +274,8 @@ func _hatch(key: String) -> void:
 
 func _visit(key: String) -> void:
 	selected = key
+	Audio.stop_speech()
+	Audio.greeting("name_" + key)
 	page = floori(Game.residents().find(key)/3.0)
 	show_page("care")
 
@@ -263,9 +289,11 @@ func _care() -> void:
 	label(profile[1],Vector2(600,98),1000,31).name = "FriendStory"
 	var touch := button("pet",Vector2(600,304),_act.bind("heart"),Color.TRANSPARENT,Vector2(400,346))
 	hero = pet(touch,selected,Vector2(200,175),7.3)
-	for i in 5:
-		var key: String = ["apple","ball","bath","brush","heart"][i]
-		tool(key,Vector2(319+i*140,545),_act.bind(key),[TEAL,PLUM,PINK,TEAL,PLUM][i])
+	var food_button := button("apple",Vector2(319,545),_act.bind("apple"),TEAL)
+	_snack(food_button,Snacks.MENU[selected][0],food_button.size/2,1.1)
+	for i in 4:
+		var key: String = ["ball","bath","brush","heart"][i]
+		tool(key,Vector2(459+i*140,545),_act.bind(key),[PLUM,PINK,TEAL,PLUM][i])
 	var chosen := selected == Game.companion()
 	var follow := button("follow",Vector2(1007,290),_follow,TEAL if chosen else PINK,Vector2(222,166))
 	var eva := Game.Style.Doll.new()
@@ -286,6 +314,11 @@ func _follow() -> void:
 
 func _act(key: String) -> void:
 	if playing: return
+	if key == "heart" and not board.get_node("Story").reading:
+		Audio.greeting("name_" + selected)
+	if key == "apple":
+		show_page("meal")
+		return
 	playing = true
 	Audio.play("heart")
 	var item := icon(board,key,Vector2(328,342),1.3,ROSE_COLOR)
@@ -314,7 +347,7 @@ func _act(key: String) -> void:
 
 
 func _album() -> void:
-	label("Moje nalepnice    %d / 33" % Game.completed_count(),Vector2(600,58))
+	label("Moje nalepnice    %d / %d" % [Game.completed_count(),Game.level_count()],Vector2(600,58))
 	for i in 12:
 		var index := album_page*12+i
 		if index >= Game.level_count(): break
@@ -326,7 +359,7 @@ func _album() -> void:
 		if saved: pet(b,key,b.size/2,3.0)
 		else: icon(b,"egg",b.size/2,1.1)
 	if album_page > 0: tool("back",Vector2(74,334),_album_turn.bind(-1))
-	if album_page < 2: tool("next",Vector2(1126,334),_album_turn.bind(1))
+	if (album_page+1)*12 < Game.level_count(): tool("next",Vector2(1126,334),_album_turn.bind(1))
 
 
 func _album_turn(delta: int) -> void:
@@ -384,3 +417,101 @@ func celebrate() -> void:
 	var tw := bits.create_tween()
 	tw.tween_property(bits,"modulate:a",0,0.65).set_delay(1.8)
 	tw.tween_callback(bits.queue_free)
+
+
+const Snacks := preload("res://scripts/storybook/snacks.gd")
+var meal: Array = []
+var bites := 0
+var wish: Node2D
+var plates: Array[Button] = []
+
+
+func _snack(parent: Node, food: String, pos: Vector2, factor: float) -> Node2D:
+	var drawing := Snacks.new()
+	drawing.kind = food
+	drawing.position = pos
+	drawing.scale = Vector2.ONE*factor
+	parent.add_child(drawing)
+	return drawing
+
+
+func _meal() -> void:
+	meal_hint_given = false
+	Audio.greeting("meal_start")
+	meal = Snacks.MENU[selected].duplicate()
+	bites = 0
+	plates.clear()
+	label("Šta mi se jede?",Vector2(600,52),760,40)
+	hero = pet(board,selected,Vector2(528,270),7.3)
+	var bubble := button("wish",Vector2(800,210),_hint_food,Color("fff8ee"),Vector2(177,148))
+	wish = _snack(bubble,meal[0],bubble.size/2,1.85)
+	var order := meal.duplicate()
+	order.shuffle()
+	for i in 3:
+		var food: String = order[i]
+		var plate := button(food,Vector2(371+229*i,503),_feed.bind(food),Color("fff2d8"),Vector2(189,132))
+		_snack(plate,food,plate.size/2,1.65)
+		plates.append(plate)
+		icon(board,"heart",Vector2(742+58*i,337),0.81,Color("fbe5ed")).name = "Bite"+str(i)
+
+
+func _hint_food() -> void:
+	if playing or bites >= meal.size(): return
+	for plate in plates:
+		if plate.name == meal[bites]:
+			var toy := plate.get_child(0)
+			var pulse := toy.create_tween()
+			pulse.tween_property(toy,"scale",Vector2.ONE*2.03,0.16)
+			pulse.tween_property(toy,"scale",Vector2.ONE*1.65,0.2)
+
+
+func _finish_meal_voice(page_board: Control) -> void:
+	# Sačekaj kraj prethodne poruke samo dok je ista užina otvorena.
+	while Audio.speaking():
+		await get_tree().process_frame
+		if not is_instance_valid(page_board) or page_board != board:
+			return
+	Audio.greeting("meal_full")
+
+
+func _feed(food: String) -> void:
+	if playing or bites >= meal.size(): return
+	if food != meal[bites]:
+		_hint_food()
+		if not meal_hint_given and not Audio.speaking():
+			meal_hint_given = true
+			Audio.greeting("meal_hint")
+		return
+	playing = true
+	var plate := board.get_node(food) as Button
+	var item := _snack(board,food,plate.position+plate.size/2,1.65)
+	plate.disabled = true
+	plate.modulate.a = 0.42
+	var last := bites == meal.size()-1
+	var tw := board.create_tween()
+	tw.tween_property(item,"position",hero.position,0.38).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(item,"scale",Vector2.ZERO,0.16)
+	tw.tween_callback(func():
+		item.queue_free()
+		Audio.play("heart",0,1.0+0.1*bites)
+		var heart = board.get_node("Bite"+str(bites))
+		heart.tint = ROSE_COLOR
+		heart.queue_redraw()
+		bites += 1
+		if bites == 1:
+			Audio.greeting("meal_yum")
+		if bites < meal.size():
+			wish.kind = meal[bites]
+		else:
+			_finish_meal_voice(board)
+			wish.kind = "heart"
+			wish.tint = ROSE_COLOR
+			celebrate()
+		wish.queue_redraw()
+	)
+	tw.tween_property(hero,"scale",Vector2(7.8,6.65),0.11)
+	tw.tween_property(hero,"scale",Vector2.ONE*7.3,0.16)
+	tw.tween_callback(func(): playing = false)
+	if last:
+		tw.tween_interval(1.25)
+		tw.tween_callback(show_page.bind("care"))

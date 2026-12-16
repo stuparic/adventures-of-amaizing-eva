@@ -92,11 +92,18 @@ const ISLANDS: Array[Dictionary] = [
 	 "pos": Vector2(1050, 2740), "size": Vector2(780, 520)},
 	{"id": "rif",      "name": "Koralni rif",      "biome": "rif",
 	 "pos": Vector2(1950, 3220), "size": Vector2(760, 500)},
+	{"id": "med", "name": "Medni vrt", "biome": "livada",
+	 "pos": Vector2(2840, 2730), "size": Vector2(780, 520)},
+	{"id": "lokvanj", "name": "Bara lokvanja", "biome": "mocvara",
+	 "pos": Vector2(3700, 3240), "size": Vector2(780, 520)},
+	{"id": "duga", "name": "Dolina duge", "biome": "bajka",
+	 "pos": Vector2(4530, 2630), "size": Vector2(780, 520)},
+	{"id": "biser", "name": "Biserni zaliv", "biome": "plaza",
+	 "pos": Vector2(5410, 3220), "size": Vector2(780, 520)},
+	{"id": "noc", "name": "Noćno nebo", "biome": "svemir",
+	 "pos": Vector2(5470, 2120), "size": Vector2(780, 520)},
 ]
 
-## NIVOI. `island` je id ostrva; `pos` je pozicija tacke.
-## Nivoi na ISTOM ostrvu spajaju se KOPNENIM putem (Eva ide peske).
-## Nivoi na RAZLICITIM ostrvima spajaju se MORSKIM putem (brodicem).
 ##
 ## Kad napravis nov nivo: upisi `scene`. Prazan `scene` = "uskoro".
 ## NIVOI. `island` je id ostrva; `pos` je pozicija tacke.
@@ -240,6 +247,36 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "rif_2", "name": "Nađi različito 2", "scene": "res://scenes/levels/rif_2.tscn",
 	 "island": "rif", "pos": Vector2(2120, 3330), "kind": "odd",
 	 "friend": "rakic"},
+	{"id": "med_1", "name": "Cvetne stepenice", "scene": "res://scenes/levels/med_1.tscn",
+	 "island": "med", "pos": Vector2(2670, 2670), "kind": "platform",
+	 "friend": "pcela"},
+	{"id": "med_2", "name": "Šarena krila", "scene": "res://scenes/levels/med_2.tscn",
+	 "island": "med", "pos": Vector2(3010, 2840), "kind": "puzzle",
+	 "friend": "leptir"},
+	{"id": "lokvanj_1", "name": "Skok po lokvanjima", "scene": "res://scenes/levels/lokvanj_1.tscn",
+	 "island": "lokvanj", "pos": Vector2(3530, 3180), "kind": "platform",
+	 "friend": "zabica"},
+	{"id": "lokvanj_2", "name": "Put do kućice", "scene": "res://scenes/levels/lokvanj_2.tscn",
+	 "island": "lokvanj", "pos": Vector2(3870, 3350), "kind": "puzzle",
+	 "friend": "puzic"},
+	{"id": "duga_1", "name": "Mekana brda", "scene": "res://scenes/levels/duga_1.tscn",
+	 "island": "duga", "pos": Vector2(4360, 2570), "kind": "platform",
+	 "friend": "jagnje"},
+	{"id": "duga_2", "name": "Dugina ogrlica", "scene": "res://scenes/levels/duga_2.tscn",
+	 "island": "duga", "pos": Vector2(4700, 2740), "kind": "puzzle",
+	 "friend": "jednorog"},
+	{"id": "biser_1", "name": "Preko talasa", "scene": "res://scenes/levels/biser_1.tscn",
+	 "island": "biser", "pos": Vector2(5240, 3160), "kind": "platform",
+	 "friend": "kit"},
+	{"id": "biser_2", "name": "Gde je biser?", "scene": "res://scenes/levels/biser_2.tscn",
+	 "island": "biser", "pos": Vector2(5580, 3330), "kind": "puzzle",
+	 "friend": "skoljka"},
+	{"id": "noc_1", "name": "Let iznad krošnji", "scene": "res://scenes/levels/noc_1.tscn",
+	 "island": "noc", "pos": Vector2(5300, 2060), "kind": "platform",
+	 "friend": "oblak"},
+	{"id": "noc_2", "name": "Upali sazvežđe", "scene": "res://scenes/levels/noc_2.tscn",
+	 "island": "noc", "pos": Vector2(5640, 2230), "kind": "puzzle",
+	 "friend": "danica"},
 ]
 
 ## Koji su nivoi zavrseni - kljuc je `id` iz LEVELS.
@@ -347,12 +384,13 @@ func level_completed(index: int) -> bool:
 ## Cuva se i `max` - koliko zvezdica nivo UOPSTE ima. Bez toga meni ne moze
 ## da prikaze "12 / 29", jer se ukupan broj zna samo dok nivo tece
 ## (Game.total_stars se postavlja pri gradnji nivoa).
-func mark_completed(index: int, stars: int, seconds: float) -> void:
+func mark_completed(index: int, stars: int, seconds: float) -> bool:
 	var d := level_data(index)
 	if not d.has("id"):
-		return
+		return false
 	var id: String = d["id"]
-	if storybook and not completed.has(id) and level_exists(index + 1):
+	var first_clear := not completed.has(id)
+	if storybook and first_clear and level_exists(index + 1):
 		new_unlock = index + 1
 	completed[id] = true
 
@@ -366,6 +404,7 @@ func mark_completed(index: int, stars: int, seconds: float) -> void:
 		# Rezultat nije bolji, ali maksimum ipak zapamti - stariji zapisi
 		# ga nemaju, pa se dopunjava prvim sledecim prolazom.
 		best[id]["max"] = maxi(int(prev.get("stars", 0)), total_stars)
+	return first_clear and all_completed()
 
 
 ## Ukupno sakupljenih zvezdica preko svih nivoa - "high score" igre.

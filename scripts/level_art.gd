@@ -55,6 +55,7 @@ static func draw_platform(parent: StaticBody2D, rect: Rect2, kind: String) -> vo
 	var box := RectangleShape2D.new()
 	box.size = rect.size
 	shape.shape = box
+	shape.one_way_collision = Game.storybook
 	shape.position = rect.position + rect.size * 0.5
 	parent.add_child(shape)
 	if Game.storybook:

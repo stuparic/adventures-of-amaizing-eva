@@ -20,6 +20,8 @@ Zaustavila sam se. Moj rep se takođe zaustavio. Odlučila sam da se pravim da g
 
 Tamo je Eva nacrtala dva mala kruga za naše šape. Kad smo stale u njih, ugledale smo našu stazu odozgo. Dva okrugla oka, uši i uvijen rep. Na zemlji je bila ogromna crvena panda!
 
+Mahala sam repom da nas tata primeti. Eva je raširila ruke, pa je i ona izgledala kao da ima dve čupave šape.
+
 Tata nas je slikao sa prozora. Na slici ta velika panda umesto nosa ima nas dve.
 
 Jesi li pogodila šta je u korpici? Eva je odmah znala. Pružila je ruku i izvadila našu sliku iz tog dana. Okrenula je sliku i naslonila je na korpicu, da svi mogu lepo da je vide. Onda smo se malo pomerili, da i za tebe bude mesta na ćebetu. Izvoli, uzmi jabuku. A dok grickamo, možeš da nam ispričaš svoju pustolovinu.

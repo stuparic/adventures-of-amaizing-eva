@@ -186,7 +186,7 @@ func _world() -> void:
 	for i in Game.island_count():
 		var isl := Game.island_data(i)
 		var open := Game.level_unlocked(nav.destination(i))
-		var card := _button(grid, "", Vector2(222, 143), PINK if i == nav.island else TEAL)
+		var card := _button(grid, "", Vector2(222, 108), PINK if i == nav.island else TEAL)
 		var texture := AtlasTexture.new()
 		texture.atlas = Atlas
 		var factor: Vector2 = Atlas.get_size() / (map.OVERVIEW_END - map.OVERVIEW_START)
@@ -196,7 +196,7 @@ func _world() -> void:
 		picture.texture = texture
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		picture.size = Vector2(210, 98)
+		picture.size = Vector2(210, 68)
 		picture.position = Vector2(6, 6)
 		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var mask := StyleBoxFlat.new()
@@ -211,7 +211,7 @@ func _world() -> void:
 		card.add_child(picture)
 		var label := Label.new()
 		label.text = isl.name
-		label.position = Vector2(0, 106)
+		label.position = Vector2(0, 76)
 		label.size.x = 222
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -219,7 +219,7 @@ func _world() -> void:
 		card.add_child(label)
 		if not open:
 			var lock := Node2D.new()
-			lock.position = Vector2(190, 78)
+			lock.position = Vector2(190, 52)
 			lock.scale = Vector2.ONE * 1.4
 			card.add_child(lock)
 			map._add_lock(lock)

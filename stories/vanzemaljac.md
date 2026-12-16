@@ -20,6 +20,8 @@ Pojeli smo po tri. Ja sam svoju poslednju smotao u oblik rakete. Na vrh sam stav
 
 Sada na mom brodu stoje dve činije. U jednoj je kamenčić sa Zemlje. U drugoj čuvam spisak svega što ćemo raditi kad opet dođem.
 
+Kad ti dođeš kod mene, pokazaću ti sva tri meseca. Jedan liči na palačinku koju je neko već zagrizao.
+
 Na vrhu spiska velikim slovima piše da ja pravim doručak. Spremi se da probaš čuvene zvezdane palačinke. Imaju po tri male rupice, po jednu za svaki naš mesec.
 
 Tu se moje pismo završava. A znaš li šta je stiglo pre nego što je sunce zašlo? Odgovor! Eva je presavila papir na pola. Na jednoj polovini je nacrtala sebe, a na drugoj mene. Kad se papir sklopi, mi se zagrlimo. Otvorim ga, pa ga zatvorim. Još jedan zagrljaj! Sad i ti znaš kako se zagrljaj šalje u pismu.

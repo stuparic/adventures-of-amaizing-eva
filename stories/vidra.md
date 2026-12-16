@@ -18,6 +18,8 @@ Treba mu čamac koji ne kija, zaključila je Eva. Pronašle smo komad široke ko
 
 Na trci je naš miš stigao poslednji. Usput je primio putnike. Dva mrava i jednu bubamaru kojoj su se pokvasila krila.
 
+Na cilju smo ih dočekale velikim aplauzom. Jedan mrav nam se toliko duboko poklonio da mu je šešir pao u vodu.
+
 Kad smo se vratile u prodavnicu, Eva me je pitala koliko duguje. Pa upravo si mi poklonila najlepšu priču, rekla sam. Na praznu policu stavila sam mali natpis. Ovde je nekada stajao kamen koji je postao kapetan.
 
 Čim se priča završila, Eva je podigla jastuk. Ispod njega je bila jedna bela tufna. Otkotrljala se pravo do tebe! Šta misliš, kome ćemo sutra dati jastuk? Možda imaš i ti neku priču za nas. Neka bude i sasvim mala, koliko jedna tufna. Eva i ja ćemo sesti jedno kraj drugog i slušati te, sve do poslednje reči.

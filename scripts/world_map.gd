@@ -343,7 +343,11 @@ func story_island(i: int, rng: RandomNumberGenerator) -> Node2D:
 	island.castle = isl.biome in ["livada", "bajka", "slatkisi"]
 	island.extent = isl.size
 	island.tint = BiomeArt.PALETTES.get(isl.biome, BiomeArt.PALETTES.livada).ground.lerp(Color("fff3ee"), 0.38)
-	if not island.castle:
+	if isl.id in ["med","lokvanj","duga","biser","noc"]:
+		island.landmark = isl.id
+		island.tint = {"med":Color("a6de91"),"lokvanj":Color("80d7af"),"duga":Color("edb6e2"),
+			"biser":Color("ffcd9e"),"noc":Color("8173bc")}[isl.id]
+	elif not island.castle:
 		BiomeArt.draw_decor(island, isl.biome, Vector2.ZERO, isl.size * 0.8,
 			BiomeArt.PALETTES[isl.biome], rng, 0.85)
 	return island

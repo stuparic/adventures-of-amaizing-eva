@@ -6,6 +6,7 @@ extends CanvasLayer
 
 var direction := 0
 var jump_held := false
+var _jump_hint := false
 var _jump_pending := false
 var _move_id := -1
 var _jump_id := -1
@@ -27,8 +28,9 @@ func _place() -> void:
 	var size := root.size
 	_radius = clampf(size.y * 0.12, 74.0, 88.0)
 	var inset := _radius * 0.48
-	_pad = Vector2(inset + 2.1 * _radius, size.y - inset - _radius)
-	_jump = size - Vector2.ONE * (inset + 1.14 * _radius)
+	var bottom := _radius * 0.98
+	_pad = Vector2(inset + 2.1 * _radius, size.y - bottom - _radius)
+	_jump = size - Vector2(inset, bottom) - Vector2.ONE * (1.14 * _radius)
 
 
 func _notification(what: int) -> void:
@@ -98,7 +100,15 @@ func _inside_pad(point: Vector2) -> bool:
 	return offset.x <= 2.55 * _radius and offset.y <= 1.48 * _radius
 
 
+func show_jump_hint(value: bool) -> void:
+	if _jump_hint != value:
+		_jump_hint = value
+		root.queue_redraw()
+
+
 func _draw_controls() -> void:
+	if _jump_hint:
+		root.draw_arc(_jump, _radius*1.23, 0, TAU, 48, Color("ffdc63"), 9, true)
 	for side in [-1, 1]:
 		_draw_button(_pad + Vector2(side * 1.1 * _radius, 0), _radius,
 			Vector2(side, 0), direction == side, Color("247ca9"))

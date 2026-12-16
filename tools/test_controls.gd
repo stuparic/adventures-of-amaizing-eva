@@ -97,5 +97,13 @@ func _ready() -> void:
 	Input.action_release("move_right")
 	level.queue_free()
 	await get_tree().process_frame
+	var touch_mode := PauseMgr._tap_to_resume
+	PauseMgr._tap_to_resume = true
+	PauseMgr.pause_game()
+	PauseMgr.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(get_tree().paused and PauseMgr.is_paused_by_us(), "Nastavak pre dodira")
+	PauseMgr.resume_game()
+	check(not get_tree().paused, "Nastavak posle pauze")
+	PauseMgr._tap_to_resume = touch_mode
 	print("Controls FAILED" if failed else "Controls OK")
 	get_tree().quit(1 if failed else 0)

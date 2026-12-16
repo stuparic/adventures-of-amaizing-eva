@@ -36,8 +36,6 @@ func _setup() -> void:
 	friend_kind = "morskikonj"
 	biome = "podvodni"
 	task_text = "Gde ide ovaj oblik?"
-	if Game.storybook:
-		rounds = 3
 	set_total_steps(rounds)
 
 	# Randomizuj redosled: dete ne sme da nauci "prvo krug, pa kvadrat".
@@ -137,7 +135,7 @@ func _next_round() -> void:
 func _on_pick(index: int) -> void:
 	if index != _want:
 		shake(_slots[index])
-		hint(_slots[_want])
+		help_after_miss(_slots[_want])
 		return
 
 	busy = true

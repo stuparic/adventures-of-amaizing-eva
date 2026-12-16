@@ -57,6 +57,16 @@ const NAMES := {
 	"zmajcic": "zmajčića Bambusa",
 	"mornarka": "sirenu Koralku",
 	"rakic": "rakića Štipka",
+	"pcela": "pčelu Zuju",
+	"leptir": "leptira Šaru",
+	"zabica": "žabicu Skoku",
+	"puzic": "pužića Spirka",
+	"jagnje": "jagnje Vunicu",
+	"jednorog": "jednoroga Lunu",
+	"kit": "kita Talasa",
+	"skoljka": "školjku Biseru",
+	"oblak": "oblačić Pufa",
+	"danica": "zvezdu Danicu",
 	"feniks": "feniksa Žarka",
 }
 
@@ -131,6 +141,11 @@ func _draw_friend() -> void:
 		var pet := preload("res://scripts/storybook/pet.gd").new()
 		pet.kind = kind
 		body.add_child(pet)
+		return
+	if kind in preload("res://scripts/storybook/island_friend.gd").KINDS:
+		var friend := preload("res://scripts/storybook/island_friend.gd").new()
+		friend.kind = kind
+		body.add_child(friend)
 		return
 	match kind:
 		"kuca":     _draw_dog(body)

@@ -40,9 +40,6 @@ func _setup() -> void:
 	friend_kind = "zmaj"
 	biome = "oblaci"
 	task_text = "Gledaj pa ponovi!"
-	if Game.storybook:
-		first_len = 1
-		rounds = 3
 	set_total_steps(rounds)
 	_rng.randomize()
 
@@ -76,15 +73,23 @@ func _build_bells() -> void:
 		face.name = "Face"
 		Draw2D.circle(b, Vector2(-28, -32), 22.0, Color(1, 1, 1, 0.4), 14)
 
+		if Game.storybook:
+			# Oblik prati boju i ton, tako da se niz može zapamtiti i bez zvuka.
+			var toy := preload("res://scripts/storybook/toy.gd").new()
+			toy.kind = ["heart", "moon", "bow", "ball"][i]
+			toy.tint = Color("fff3db")
+			toy.scale = Vector2.ONE * 1.55
+			b.add_child(toy)
 		add_target(b, BELL_R + 26.0)
 
 
 ## Novi niz: prethodni ostaje, dodaje se jedan clan - kao pravi Simon.
 func _next_round() -> void:
-	_seq.clear()
+	if not Game.storybook:
+		_seq.clear()
 	var want := first_len + _round
-	var last := -1
-	for i in want:
+	var last: int = -1 if _seq.is_empty() else _seq.back()
+	while _seq.size() < want:
 		var pick := _rng.randi_range(0, BELLS.size() - 1)
 		# Ne dva ista zaredom: dva dodira na isto mesto dete cita kao jedan.
 		while pick == last:
@@ -103,7 +108,6 @@ func _play_sequence() -> void:
 		await _flash(idx)
 		await get_tree().create_timer(0.22).timeout
 	busy = false
-	hint(_bells[_seq[_at]])
 
 
 func _flash(index: int) -> void:
@@ -128,7 +132,7 @@ func _on_pick(index: int) -> void:
 		# pocetak - petogodisnjak bi to primio kao kaznu i odustao.
 		shake(_bells[index])
 		if Game.storybook:
-			hint(_bells[_seq[_at]])
+			help_after_miss(_bells[_seq[_at]])
 			return
 		busy = true
 		_at = 0
@@ -138,9 +142,9 @@ func _on_pick(index: int) -> void:
 
 	pop(_bells[index])
 	Audio.play("star", 0.0, PITCH[index])
+	_mistakes = 0
 	_at += 1
 	if _at < _seq.size():
-		hint(_bells[_seq[_at]])
 		return
 
 	# Ceo niz pogodjen.

@@ -62,7 +62,7 @@ func _ready() -> void:
 	rng.randomize()
 	var pick: Array = MAZES[rng.randi_range(0, MAZES.size() - 1)]
 	if Game.storybook:
-		pick = ["S001", "1101", "110E"]
+		pick = MAZES[2]
 	for row in pick:
 		_grid.append(String(row))
 

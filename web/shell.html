@@ -53,7 +53,7 @@
 		// nema razloga za optimizaciju koja moze da ostavi igru bez zvuka.
 		function unlock() {
 			contexts.forEach(function (c) {
-				if (c.state === 'suspended') {
+				if (c.state === 'suspended' || c.state === 'interrupted') {
 					c.resume().catch(function () {});
 				}
 			});
@@ -669,14 +669,23 @@
 			if (document.fullscreenElement) return;
 			const fn = el.requestFullscreen || el.webkitRequestFullscreen;
 			if (fn) {
-				fn.call(el, { navigationUI: 'hide' }).catch(function () {});
+				Promise.resolve(fn.call(el, { navigationUI: 'hide' })).catch(function () {});
 			}
 			// Zakljucaj na landscape ako browser podrzava.
 			if (screen.orientation && screen.orientation.lock) {
 				screen.orientation.lock('landscape').catch(function () {});
 			}
 		}
-		document.addEventListener('pointerdown', tryFullscreen, { once: true });
+		// A touch release has user activation even after returning from Home.
+		let wantFullscreen = true;
+		document.addEventListener('visibilitychange', function () {
+			if (document.hidden) wantFullscreen = true;
+		});
+		canvas.addEventListener('pointerup', function () {
+			if (!wantFullscreen) return;
+			wantFullscreen = false;
+			tryFullscreen();
+		});
 
 		// Uputstvo za dodavanje na pocetni ekran (samo u browseru, na telefonu).
 		if (isTouch && !standalone) {

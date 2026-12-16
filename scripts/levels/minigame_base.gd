@@ -21,6 +21,7 @@ var _win_screen: CanvasLayer
 var _friend: Area2D
 var _done := false
 var _steps_done := 0
+var _mistakes := 0
 var _idle_seconds := 0.0
 var _steps_total := 1
 
@@ -46,6 +47,12 @@ func _setup() -> void:
 	pass
 
 
+func help_after_miss(target: Node2D) -> void:
+	_mistakes += 1
+	if _mistakes >= 2:
+		hint(target)
+
+
 ## Kratak svetlosni trag posle pogrešnog izbora.
 func hint(target: Node2D) -> void:
 	if not Game.storybook or target.has_meta("hint"):
@@ -59,6 +66,7 @@ func hint(target: Node2D) -> void:
 
 
 func step_done() -> void:
+	_mistakes = 0
 	_steps_done += 1
 	_idle_seconds = 0.0
 	if _steps_done < _steps_total:
@@ -81,14 +89,14 @@ func win() -> void:
 
 	Game.rescued_friend = _friend.friend_name() if _friend else "prijatelja"
 	Game.stop_timer()
-	Game.mark_completed(Game.current_level, _steps_done, Game.elapsed_seconds())
+	var finale := Game.mark_completed(Game.current_level, _steps_done, Game.elapsed_seconds())
 	Game.save_progress()
 
 	_hud.show_banner("BRAVO!", Color(0.95, 0.4, 0.6), 1.6)
 	await _celebrate_friend()
 
 	# Cela igra predjena? Ide zavrsni video umesto obicnog win ekrana.
-	if Game.all_completed():
+	if finale:
 		while Audio.speaking():
 			await get_tree().process_frame
 		Audio.stop_music()

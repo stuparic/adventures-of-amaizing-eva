@@ -20,6 +20,8 @@ Sutradan ste ti i tata u dnu ograde napravili prolaz sa glatkim ivicama. Prošao
 
 Noćas sam čuo kako ljuske tiho kuckaju. Provirio sam. Kroz vrata su jedan za drugim prolazila tri mala ježa. Poslednji je stao i pogledao me. Jesu li ovo vrata za sve?
 
+Primakao sam mu se sasvim polako. Na vrhu nosa imao je mrvicu zemlje, a bodlje su mu bile kratke kao dlačice na četkici.
+
 Naravno, rekao sam. Čak i za one koji još rastu.
 
 Tu se moje pismo završava. A znaš li šta je stiglo pre nego što je sunce zašlo? Odgovor! Eva je presavila papir na pola. Na jednoj polovini je nacrtala sebe, a na drugoj mene. Kad se papir sklopi, mi se zagrlimo. Otvorim ga, pa ga zatvorim. Još jedan zagrljaj! Sad i ti znaš kako se zagrljaj šalje u pismu.
